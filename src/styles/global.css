@@ -408,10 +408,10 @@ body.header-condensed .nav-links a:focus-visible .nav-tooltip {
 }
 
 .hero-copy h1 {
-  max-width: 680px;
-  font-size: clamp(1.48rem, 2.55vw, 2.25rem);
-  font-weight: 700;
-  line-height: 1.46;
+  max-width: 620px;
+  font-size: clamp(1.22rem, 1.9vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.65;
   letter-spacing: 0;
   overflow-wrap: anywhere;
 }
@@ -1449,8 +1449,8 @@ body.lightbox-open {
 
   .hero-copy h1 {
     max-width: 100%;
-    font-size: clamp(1.24rem, 5.2vw, 1.5rem);
-    line-height: 1.45;
+    font-size: clamp(1.12rem, 4.5vw, 1.32rem);
+    line-height: 1.6;
   }
 
   .nav-links {
