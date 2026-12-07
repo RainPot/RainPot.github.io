@@ -141,7 +141,7 @@ a {
   z-index: 2;
   display: flex;
   width: min(1140px, calc(100% - 44px));
-  min-height: 100vh;
+  min-height: 100svh;
   flex-direction: column;
   margin: 0 auto;
 }
@@ -354,8 +354,8 @@ body.header-condensed .nav-links a:focus-visible .nav-tooltip {
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.74fr);
-  gap: clamp(28px, 4.5vw, 60px);
+  grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.85fr);
+  gap: clamp(28px, 4.5vw, 56px);
   align-items: center;
   width: 100%;
 }
@@ -408,9 +408,11 @@ body.header-condensed .nav-links a:focus-visible .nav-tooltip {
 }
 
 .hero-copy h1 {
-  max-width: 740px;
-  font-size: clamp(2.25rem, 4.8vw, 4.35rem);
+  max-width: 680px;
+  font-size: clamp(1.48rem, 2.55vw, 2.25rem);
   font-weight: 700;
+  line-height: 1.46;
+  letter-spacing: 0;
   overflow-wrap: anywhere;
 }
 
@@ -518,16 +520,16 @@ body.header-condensed .nav-links a:focus-visible .nav-tooltip {
 .terminal-card pre {
   margin: 0;
   overflow: auto;
-  padding: 24px 22px;
+  padding: 22px 22px;
   background: rgba(255, 255, 255, 0.42);
   color: var(--text);
-  font: 500 0.9rem/1.92 "JetBrains Mono", monospace;
+  font: 500 0.86rem/1.82 "JetBrains Mono", monospace;
   white-space: pre-wrap;
 }
 
 .terminal-card code {
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .token-kw {
@@ -1300,9 +1302,9 @@ body.lightbox-open {
 /* ── 关于页与页脚 ─────────────────────────────────────────── */
 .about-shell {
   display: grid;
-  min-height: calc(100svh - 148px);
+  width: 100%;
   place-items: center;
-  padding: 24px 0 48px;
+  padding: 24px 0;
 }
 
 .about-copy {
@@ -1447,8 +1449,8 @@ body.lightbox-open {
 
   .hero-copy h1 {
     max-width: 100%;
-    font-size: clamp(1.55rem, 6.5vw, 1.85rem);
-    line-height: 1.16;
+    font-size: clamp(1.24rem, 5.2vw, 1.5rem);
+    line-height: 1.45;
   }
 
   .nav-links {
@@ -1484,7 +1486,8 @@ body.lightbox-open {
   }
 
   .terminal-card code {
-    word-break: break-all;
+    overflow-wrap: break-word;
+    word-break: normal;
   }
 
   .article-card {

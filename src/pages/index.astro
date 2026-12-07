@@ -13,7 +13,7 @@ const link = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//,
     <section class="hero code-hero">
       <div class="hero-copy">
         <p class="eyebrow"><span class="dot"></span> ~/rainpot.dev</p>
-        <h1>Simplicity is the ultimate sophistication.</h1>
+        <h1>活着就是想象未来的自己，我们终将抵达未来。然而，我们未必能在那未来成为想象中的自己。</h1>
         <div class="hero-actions">
           {latestPost && <a class="button primary" href={link(`/blog/${getPostSlug(latestPost)}/`)}>读最新笔记</a>}
           <a class="button ghost" href={link("/blog/")}>文章列表</a>
@@ -22,11 +22,9 @@ const link = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//,
       <div class="terminal-card" aria-label="RainPot 代码摘要">
         <div class="terminal-bar">
           <span></span><span></span><span></span>
-          <b>notes.ts</b>
+          <b>prompt.py</b>
         </div>
-        <pre><code><span class="token-kw">const</span> <span class="token-var">principle</span> <span class="muted">=</span> [<span class="token-str">"simple"</span>, <span class="token-str">"pure"</span>, <span class="token-str">"real"</span>];
-<span class="token-kw">const</span> <span class="token-var">latest</span> <span class="muted">=</span> <span class="token-kw">await</span> <span class="token-fn">read</span>(<span class="token-str">"latest-note"</span>);
-<span class="token-fn">ship</span>(<span class="token-var">notes</span>.<span class="token-fn">filter</span>(Boolean));</code></pre>
+        <pre><code>Act as my motivation coach. Ask what I’m stuck on, then give me: one honest reframe, one action for the next 24 hours, one short mantra, and one reflection question. Be warm, direct, and practical—no clichés. End by reminding me that consistency beats intensity.</code></pre>
       </div>
     </section>
   </main>
