@@ -1,6 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
-import CosmicBackground from "../components/CosmicBackground.astro";
+import OceanBackground from "../components/OceanBackground.astro";
 import Header from "../components/Header.astro";
 // 列表与文章共用关键样式，点击文章后不再等待额外的公式样式预载。
 import "katex/dist/katex.min.css";
@@ -23,7 +23,7 @@ const {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0d1117" />
+    <meta name="theme-color" content="#eaf3fc" />
     <title>{title}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -32,7 +32,7 @@ const {
   </head>
   <body>
     <div class="navigation-progress" data-navigation-progress role="progressbar" aria-label="正在打开页面" hidden></div>
-    <CosmicBackground />
+    <OceanBackground />
     <div class="page-shell">
       <Header />
       <slot />

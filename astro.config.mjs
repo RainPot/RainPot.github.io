@@ -10,6 +10,9 @@ export default defineConfig({
   output: "static",
   integrations: [react()],
   markdown: {
+    shikiConfig: {
+      theme: "github-light"
+    },
     remarkPlugins: [remarkMath],
     // 构建期直接渲染成静态 HTML，前端不加载 KaTeX 运行时；
     // 保留 MathML 分支供屏幕阅读器识别，公式写错时降级为原文而不是中断构建

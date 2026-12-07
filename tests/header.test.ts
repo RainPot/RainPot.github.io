@@ -24,7 +24,7 @@ describe("header scroll state", () => {
     expect(condensedNav).toContain("position: fixed");
   });
 
-  it("keeps the full header chrome transparent so particles remain visible behind it", () => {
+  it("keeps the full header chrome transparent so the ocean background remains visible behind it", () => {
     const css = readFileSync("src/styles/global.css", "utf8");
     const headerRules = css.match(/\.site-header \{(?<rules>[^}]+)\}/)?.groups?.rules ?? "";
     const navRules = css.match(/\.nav-links \{(?<rules>[^}]+)\}/)?.groups?.rules ?? "";
