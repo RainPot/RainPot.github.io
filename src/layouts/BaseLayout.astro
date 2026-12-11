@@ -54,5 +54,13 @@ const {
       import "../scripts/navigation-status";
       import "../scripts/visitor-stats";
     </script>
+    {import.meta.env.PROD && (
+      <script
+        is:inline
+        type="module"
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon='{"token":"fb1028788ae14933bb2dae605a0aa870"}'
+      ></script>
+    )}
   </body>
 </html>

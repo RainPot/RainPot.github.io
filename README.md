@@ -44,6 +44,8 @@ npm run build
 
 ## 访问统计
 
-使用 [soxft/busuanzi](https://github.com/soxft/busuanzi) 的公开服务，接口为其当前官方脚本所用的 `https://bsz.iirose.cn/api`。全站和文章的浏览次数、访客数在首次打开及 Astro 站内导航后更新，访客身份按服务约定保存在浏览器本地存储中。
+在 [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/) 后台查看流量来源、热门文章和页面加载表现。统计脚本由公共布局在生产构建中加载；后台的 Visits 不等于页面上显示的去重访客数。
+
+页脚和文章的公开计数继续使用 [soxft/busuanzi](https://github.com/soxft/busuanzi)，接口为 `https://bsz.iirose.cn/api`。全站和文章的浏览次数、访客数在首次打开及 Astro 站内导航后更新，访客身份按服务约定保存在浏览器本地存储中。
 
 2026-10-20 因 `cdn.busuanzi.cc/api.php` 返回 HTTP 524 迁移统计服务，数据从迁移后重新累计，未导入旧服务的历史计数。请求超过 8 秒或服务返回异常时显示“暂不可用”，避免一直停留在“加载中...”；不自动重试，以免重复增加浏览量。
