@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="Four-Systems-Map">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="760" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1040" height="750" as="geometry" />
+        </mxCell>
+
+        <mxCell id="title" value="Skydive 与三大开源复刻项目：五层技术栈对齐与工程押注" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=22;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="28" y="18" width="760" height="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend_1" value="原生 / 硬实现" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#14532D;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="660" y="60" width="110" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_2" value="工程折中替代" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="782" y="60" width="110" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_3" value="占位 / 缺失" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;fontColor=#7F1D1D;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="904" y="60" width="108" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="基于 2026-12-15 Skydive.app 逆向实证与三项目一手源码（截至 2026-12-17）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="28" y="58" width="600" height="28" as="geometry" />
+        </mxCell>
+
+        <mxCell id="h_layer" value="架构层次" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#0F172A;fontColor=#FFFFFF;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="28" y="102" width="136" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="h_skydive" value="OpenAI Skydive&#xa;闭源标杆 (macOS 26)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#0F172A;fontColor=#FFFFFF;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="176" y="102" width="200" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="h_opensky" value="opensky&#xa;Electron + koffi (跨三端)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1D4ED8;strokeColor=#1E40AF;fontColor=#FFFFFF;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="388" y="102" width="200" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="h_freefall" value="freefall&#xa;Swift/Rust + Python" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F766E;strokeColor=#115E59;fontColor=#FFFFFF;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="102" width="200" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="h_mini" value="MiniSkydive&#xa;Swift/Metal + Python" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6D28D9;strokeColor=#5B21B6;fontColor=#FFFFFF;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="812" y="102" width="200" height="44" as="geometry" />
+        </mxCell>
+
+        <mxCell id="l1" value="1. 传输与采集&#xa;协议 / 帧率 / 光标" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#94A3B8;fontColor=#0F172A;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="28" y="160" width="136" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_sky" value="LiveKitWebRTC H.264/Opus&#xa;连接预留 + 零拷贝 SCK&#xa;多屏缩略图拼接 + 绘制光标" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="176" y="160" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_os" value="WebSocket / HTTP JPEG&#xa;约 1 fps 变化去重，无光标&#xa;隐藏 bar；只操主屏/单屏" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="388" y="160" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_ff" value="本地 WS + 13B 二进制头&#xa;SCK 4fps 缩略差分+2s心跳&#xa;含光标，排自身，多屏映射" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="600" y="160" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_ms" value="本地 WS + 13B 二进制头&#xa;SCK 4.5fps 64x36网格差分&#xa;含光标 + 硬件AEC，仅主屏" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="812" y="160" width="200" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="l2" value="2. 推理与记忆&#xa;KV-Cache / 时钟" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#94A3B8;fontColor=#0F172A;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="28" y="274" width="136" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c2_sky" value="持久增量 KV-Cache 帧循环&#xa;时间对齐全双工 + inspect&#xa;上下文重置 + SQLite 笔记" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="176" y="274" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c2_os" value="适配 12 类模型后端&#xa;Gemini 滑窗 / 本地 Whisper&#xa;无显式时钟，仅保留8轮文本" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="388" y="274" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c2_ff" value="每轮重建上下文 + 摘要回填&#xa;会话时钟 t + verified_t&#xa;Live 模式 0.5fps 仍为预览" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="600" y="274" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c2_ms" value="快慢双模共享 128K KV 前缀&#xa;Append-only + 后台预热&#xa;image_dedup 代理去重传帧" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="812" y="274" width="200" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="l3" value="3. 动作与协议&#xa;DSL / 插值 / 叠层" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#94A3B8;fontColor=#0F172A;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="28" y="388" width="136" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c3_sky" value="极简文本行 DSL + 局部插值&#xa;ClickPacing 对数速度曲线&#xa;Metal 墨水叠加层 + 标注" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="176" y="388" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c3_os" value="JSON Tool Calling (1-8步)&#xa;默认瞬移，slow 模式 16 帧&#xa;原生 AXPress + Electron 叠层" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="388" y="388" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c3_ff" value="文本行 DSL + 边流边派发&#xa;StreamGuard 幂等防重入&#xa;drag 8步插值 + AX #N 元素" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="600" y="388" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c3_ms" value="文本行 DSL + 投机早执行&#xa;Catmull-Rom 曲线手绘插值&#xa;60fps Metal 墨水 + 液态字幕" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="812" y="388" width="200" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="l4" value="4. 人机抢占&#xa;物理输入 / 打断" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#94A3B8;fontColor=#0F172A;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="28" y="502" width="136" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c4_sky" value="物理键鼠最高优先级&#xa;三类 Quiet Period + NACK&#xa;虚拟光标 + SecureInput 感知" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="176" y="502" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c4_os" value="45ms 光标/按键哨兵抢占&#xa;手柄漂移容差 + Esc 双段停&#xa;焦点变化即废 + 无变化熔断" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="388" y="502" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c4_ff" value="Listen-only EventTap 监听&#xa;OUR_TAG 区分人机 + NACK&#xa;Esc×2 击杀 + 回按下点释放" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="600" y="502" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c4_ms" value="VAD 说话软暂停 + 物理 Esc&#xa;无物理键鼠接管 NACK 链路&#xa;动鼠标/敲键盘不会中止执行" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="812" y="502" width="200" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="l5" value="5. 安全护栏&#xa;审校 / 确认 / 隔离" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#94A3B8;fontColor=#0F172A;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="28" y="616" width="136" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="c5_sky" value="云端两级同步拦截&#xa;(极速探针 + 低延迟审校)&#xa;端侧 confirm 倒计时复核" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="176" y="616" width="200" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="c5_os" value="默认全审 (reviewMode=all)&#xa;240×108 Patch 像素二次核帧&#xa;safeStorage 加密 + 零明文错报" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="388" y="616" width="200" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="c5_ff" value="并发 Decider 打分 + 离线地板&#xa;Return/Send/Delete 强制确认&#xa;CWD 不可信 + egress 白名单" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="600" y="616" width="200" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="c5_ms" value="仅 bash 黑名单 + 提示词约束&#xa;risk=0.05 / allow 硬编码&#xa;无 confirm.request 发起端" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="812" y="616" width="200" height="104" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

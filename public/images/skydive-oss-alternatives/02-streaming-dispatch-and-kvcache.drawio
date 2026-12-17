@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="Streaming-Dispatch-And-KVCache">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="660" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1040" height="670" as="geometry" />
+        </mxCell>
+
+        <mxCell id="title" value="没有 WebRTC 与定制全双工模型时：两条开源低延迟流式链路" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=21;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="28" y="18" width="980" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" value="上路：freefall 的「逐行流式派发 + 并发安全门」  |  下路：MiniSkydive 的「快慢双模 + KV 前缀保活 + 投机早执行」" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="28" y="54" width="980" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lane_ff" value="路线 A：freefall — 传输层与执行层流水线化（src/freefall/brain/loop.py）" style="swimlane;startSize=34;rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0F766E;fontColor=#115E59;fontSize=15;fontStyle=1;align=left;spacingLeft=12;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="94" width="984" height="230" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ff_1" value="SCK 4fps 采样&#xa;ChangeGate 缩略差分&#xa;+ 13B 头 WS 推流" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;fontColor=#0F172A;fontSize=13;fontStyle=0;" vertex="1" parent="lane_ff">
+          <mxGeometry x="20" y="56" width="160" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="ff_2" value="VLM SSE 流式输出&#xa;文本行 DSL&#xa;遇 \n 立刻切分" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;fontColor=#0F172A;fontSize=13;" vertex="1" parent="lane_ff">
+          <mxGeometry x="220" y="56" width="156" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="ff_3" value="StreamGuard 校验&#xa;按 offset 去重保序&#xa;前缀分叉即熔断" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#0F172A;fontSize=13;" vertex="1" parent="lane_ff">
+          <mxGeometry x="416" y="56" width="156" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="ff_4" value="并发 SafetyGate&#xa;每行异步 create_task&#xa;打分 + 离线硬地板" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;" vertex="1" parent="lane_ff">
+          <mxGeometry x="612" y="56" width="156" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="ff_5" value="Dispatcher 串行执行&#xa;写第2行时第1行已点&#xa;Quartz CGEvent 注入" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0284C7;fontColor=#0F172A;fontSize=13;" vertex="1" parent="lane_ff">
+          <mxGeometry x="808" y="56" width="156" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="ff_note" value="取舍：每轮重建上下文（仅回填最近 12 条 confirmed + 6 条 feedback），不依赖推理引擎长前缀缓存，跨任意云端模型即插即用" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#5EEAD4;fontColor=#134E4A;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="lane_ff">
+          <mxGeometry x="20" y="164" width="944" height="44" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_ff1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F766E;strokeWidth=2;" edge="1" parent="lane_ff" source="ff_1" target="ff_2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ff2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F766E;strokeWidth=2;" edge="1" parent="lane_ff" source="ff_2" target="ff_3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ff3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F766E;strokeWidth=2;" edge="1" parent="lane_ff" source="ff_3" target="ff_4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ff4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0F766E;strokeWidth=2;" edge="1" parent="lane_ff" source="ff_4" target="ff_5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lane_ms" value="路线 B：MiniSkydive — 推理层 KV-Cache 保活 + 投机早执行（context/memory.py &amp; agent/runtime.py）" style="swimlane;startSize=34;rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#6D28D9;fontColor=#4C1D95;fontSize=15;fontStyle=1;align=left;spacingLeft=12;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="28" y="346" width="984" height="296" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ms_1" value="Silero VAD + 本地 ASR&#xa;SenseVoice ~20ms&#xa;speech_partial 触发" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6D28D9;fontColor=#0F172A;fontSize=13;" vertex="1" parent="lane_ms">
+          <mxGeometry x="20" y="54" width="156" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="ms_2" value="投机早执行门控&#xa;零LLM秒开 / 安全白名单&#xa;删/付/发强制挂起" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#0F172A;fontSize=13;" vertex="1" parent="lane_ms">
+          <mxGeometry x="200" y="54" width="162" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="ms_3" value="128K Append-Only 记忆&#xa;≤90% 纯追加 100% 命中&#xa;&gt;90% 块压缩至 50%" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;" vertex="1" parent="lane_ms">
+          <mxGeometry x="386" y="54" width="174" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="ms_4" value="image_dedup_proxy&#xa;历史帧改 cache://sha256&#xa;409 缺失再按需补传" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#4338CA;fontColor=#0F172A;fontSize=13;" vertex="1" parent="lane_ms">
+          <mxGeometry x="584" y="54" width="168" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="ms_5" value="同底模快慢双态切换&#xa;Fast: 关思考流式 DSL&#xa;Slow: 低思考 JSON 反思" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#7C3AED;fontColor=#0F172A;fontSize=13;" vertex="1" parent="lane_ms">
+          <mxGeometry x="776" y="54" width="188" height="86" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ms_b1" value="空闲期达 85% 提前 Rollover + 后台发 max_tokens=1 预热 Fast/Slow 双前缀树" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DDD6FE;strokeColor=#7C3AED;fontColor=#3B0764;fontSize=13;fontStyle=1;" vertex="1" parent="lane_ms">
+          <mxGeometry x="454" y="164" width="510" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ms_b2" value="语音打断：speech_start 立刻 set_soft_pause(True)&#xa;挂起点击，但不销毁 KV-Cache" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#CA8A04;fontColor=#713F12;fontSize=13;fontStyle=1;" vertex="1" parent="lane_ms">
+          <mxGeometry x="20" y="164" width="416" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ms_note" value="取舍：为 vLLM Prefix Caching / SGLang RadixAttention 深度优化，但强依赖稳定的本地/私有推理栈与不变 System Prompt" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#A78BFA;fontColor=#4C1D95;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="lane_ms">
+          <mxGeometry x="20" y="232" width="944" height="44" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_ms1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6D28D9;strokeWidth=2;" edge="1" parent="lane_ms" source="ms_1" target="ms_2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ms2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6D28D9;strokeWidth=2;" edge="1" parent="lane_ms" source="ms_2" target="ms_3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ms3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6D28D9;strokeWidth=2;" edge="1" parent="lane_ms" source="ms_3" target="ms_4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ms4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6D28D9;strokeWidth=2;" edge="1" parent="lane_ms" source="ms_4" target="ms_5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

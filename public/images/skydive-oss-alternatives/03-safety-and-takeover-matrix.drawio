@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="Safety-And-Takeover-Timeline">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="660" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="0" y="0" width="1040" height="650" as="geometry" />
+        </mxCell>
+
+        <mxCell id="title" value="单次点击前后的人机抢占与安全防线纵深对比" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=22;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="28" y="18" width="900" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" value="把三个开源项目放到同一条「模型产出动作 → 执行前审批 → 注入 OS 事件 → 执行后验证」时间轴上" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="28" y="54" width="940" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s1" value="阶段 1：动作前审校" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#0F172A;fontColor=#FFFFFF;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="156" y="96" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="阶段 2：落点前核验" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#0F172A;fontColor=#FFFFFF;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="372" y="96" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="阶段 3：执行期抢占" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#0F172A;fontColor=#FFFFFF;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="588" y="96" width="204" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="s4" value="阶段 4：执行后闭环" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#0F172A;fontColor=#FFFFFF;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="804" y="96" width="208" height="38" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r1_lbl" value="opensky&#xa;安全最严&#xa;零信任原则" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1D4ED8;strokeColor=#1E40AF;fontColor=#FFFFFF;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="28" y="152" width="116" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_1" value="reviewMode 默认全审&#xa;切连接强制重置回 all&#xa;模型不可自填 confirmed" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="156" y="152" width="204" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_2" value="240×108 Patch 像素复核&#xa;允许 ≤0.3% 差异/闪烁&#xa;画面漂移直接 stale 拒点" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="372" y="152" width="204" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_3" value="45ms 光标/按键轮询哨兵&#xa;敏感5px / 标准10px / 手柄&#xa;焦点切换立刻暂停任务" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="588" y="152" width="204" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="r1_4" value="120ms 二次采样对比&#xa;画面无变化标 unverified&#xa;中止后续批次防盲目重试" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="804" y="152" width="208" height="126" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r2_lbl" value="freefall&#xa;攻防均衡&#xa;规则+打分" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F766E;strokeColor=#115E59;fontColor=#FFFFFF;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="28" y="296" width="116" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_1" value="并发 Decider 风险打分&#xa;叠加离线关键词硬地板&#xa;Return/Send/Delete 必问" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="156" y="296" width="204" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_2" value="StreamGuard 前缀幂等&#xa;AX #N 元素动作前再校&#xa;CWD 不可信 + egress 锁" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="372" y="296" width="204" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_3" value="Listen-only EventTap&#xa;OUR_TAG 精准隔离人机&#xa;发 input.nack + Esc×2 击杀" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="588" y="296" width="204" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="r2_4" value="release_all 回按下点松键&#xa;等用户空闲 1.5s 再重看&#xa;六时钟本地 JSONL 留痕" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="804" y="296" width="208" height="126" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r3_lbl" value="MiniSkydive&#xa;速度优先&#xa;护栏有落差" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6D28D9;strokeColor=#5B21B6;fontColor=#FFFFFF;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="28" y="440" width="116" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_1" value="risk=0.05 / allow 硬编码&#xa;无 confirm.request 发起&#xa;仅 bash 黑名单 + 提示词" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="156" y="440" width="204" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_2" value="早执行设安全动词白名单&#xa;删/付/发挂起到说完&#xa;正式点击无像素核帧" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="372" y="440" width="204" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_3" value="VAD 说话软暂停 + 物理 Esc&#xa;无物理键鼠接管 NACK&#xa;动鼠标敲键盘不会停任务" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="588" y="440" width="204" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="r3_4" value="post 帧画红准星标落点&#xa;慢模型低思考 JSON 反思&#xa;全量 history/frames 落盘" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#0F172A;fontSize=13;align=left;spacingLeft=10;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="804" y="440" width="208" height="126" as="geometry" />
+        </mxCell>
+
+        <mxCell id="footer" value="工程结论：跑得越快，刹车必须越硬 — 生产级实时 GUI Agent 需要把 MiniSkydive 的推理速度、freefall 的并发硬地板、opensky 的像素二次核帧拼在一起" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#64748B;fontColor=#0F172A;fontSize=13;fontStyle=1;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="28" y="586" width="984" height="44" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
