@@ -6,152 +6,117 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    width: 1040px;
+    width: 1240px;
     background: #eef5fc;
     color: #0f2b46;
-    font: 17px/1.45 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    font: 16px/1.38 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
   }
   .canvas {
-    width: 1040px;
-    padding: 40px 40px 36px;
+    width: 1240px;
+    padding: 28px 34px 24px;
     background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #e8f5f4 100%);
   }
-  .eyebrow {
-    font: 700 15px/1.2 Menlo, monospace;
-    color: #4338ca;
-    letter-spacing: 0.08em;
-    margin-bottom: 8px;
-  }
-  h1 {
-    font-size: 33px;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-    margin-bottom: 8px;
-  }
-  .subtitle {
-    font-size: 18px;
-    color: #3f607d;
-    margin-bottom: 22px;
-  }
-  .cortex-loop {
-    background: #ffffff;
-    border: 1.5px solid #b9ccf0;
-    border-top: 6px solid #1565c0;
-    border-radius: 12px;
-    padding: 18px 20px;
-    margin-bottom: 18px;
-    box-shadow: 0 5px 16px rgba(15, 43, 70, 0.045);
-  }
-  .loop-head {
+  .head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
   }
-  .loop-head b { font-size: 20px; color: #155da6; }
-  .loop-head span {
-    font: 700 14px Menlo, monospace;
-    color: #466580;
+  .eyebrow {
+    font: 700 13.5px/1.2 Menlo, monospace;
+    color: #4338ca;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
   }
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 10px;
+  h1 { font-size: 27px; line-height: 1.25; letter-spacing: -0.02em; }
+  .subtitle { font-size: 15.5px; color: #3f607d; white-space: nowrap; }
+  .cortex-loop {
+    background: #ffffff;
+    border: 1.5px solid #b9ccf0;
+    border-top: 5px solid #1565c0;
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin-bottom: 13px;
+    box-shadow: 0 4px 12px rgba(15, 43, 70, 0.04);
   }
+  .loop-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .loop-head b { font-size: 17.5px; color: #155da6; }
+  .loop-head span { font: 700 13px Menlo, monospace; color: #466580; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
   .step {
     background: #f4f8fe;
     border: 1px solid #d1e2f5;
-    border-radius: 8px;
-    padding: 11px 11px;
-    font-size: 14.5px;
+    border-radius: 7px;
+    padding: 9px 10px;
+    font-size: 13.8px;
     color: #27445e;
-    line-height: 1.38;
+    line-height: 1.32;
   }
-  .step strong {
-    display: block;
-    font-size: 15.5px;
-    color: #0f2b46;
-    margin-bottom: 4px;
-  }
-  .step.guard {
-    background: #fff3ed;
-    border-color: #eab39a;
-  }
+  .step strong { display: block; font-size: 14.8px; color: #0f2b46; margin-bottom: 3px; }
+  .step.guard { background: #fff3ed; border-color: #eab39a; }
   .step.guard strong { color: #9f3417; }
-  .step code {
-    font: 700 13.5px Menlo, monospace;
-    color: #155da6;
-  }
+  .step code { font: 700 12.2px Menlo, monospace; color: #155da6; }
   .step.guard code { color: #9f3417; }
-  .tri-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin-bottom: 18px;
-  }
+  .tri-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 12px; }
   .mod {
     background: #ffffff;
     border: 1.5px solid #c9dcef;
-    border-top: 6px solid var(--c);
-    border-radius: 10px;
-    padding: 16px 17px;
+    border-top: 5px solid var(--c);
+    border-radius: 9px;
+    padding: 13px 15px;
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 7px;
   }
-  .mod-title { font-size: 19px; font-weight: 700; color: var(--c); }
-  .mod-pkg { font: 700 13.5px/1.2 Menlo, monospace; color: #4f6f8c; }
-  .mod p { font-size: 15px; color: #314f6a; line-height: 1.42; }
-  .tag-wrap {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 2px;
-  }
+  .mod-title { font-size: 17.5px; font-weight: 700; color: var(--c); }
+  .mod-pkg { font: 700 12.8px/1.2 Menlo, monospace; color: #4f6f8c; }
+  .mod p { font-size: 14px; color: #314f6a; line-height: 1.36; }
+  .tag-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
   .tag {
-    font: 700 13px/1 Menlo, monospace;
+    font: 700 12.2px/1 Menlo, monospace;
     background: var(--bg);
     color: var(--c);
-    padding: 4px 7px;
-    border-radius: 5px;
+    padding: 3.5px 6.5px;
+    border-radius: 4px;
     border: 1px solid var(--bd);
   }
   .limits {
     background: #f2f7fc;
     border: 1px solid #d2e2f2;
-    border-radius: 9px;
-    padding: 11px 16px;
-    font-size: 15px;
+    border-radius: 7px;
+    padding: 8px 15px;
+    font-size: 14px;
     color: #2f4f6b;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
     display: flex;
     justify-content: space-between;
   }
-  .limits code { font: 700 14px Menlo, monospace; color: #0f2b46; }
+  .limits code { font: 700 13.2px Menlo, monospace; color: #0f2b46; }
   .gap-bar {
     background: #10375c;
     color: #eef7ff;
-    border-radius: 10px;
-    padding: 16px 22px;
+    border-radius: 9px;
+    padding: 12px 18px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
   }
-  .gap-col strong {
-    display: block;
-    font-size: 16.5px;
-    margin-bottom: 4px;
-  }
+  .gap-col strong { display: block; font-size: 15.5px; margin-bottom: 3px; }
   .gap-col.ok strong { color: #7ee8e0; }
   .gap-col.no strong { color: #ffb49a; }
-  .gap-col span { font-size: 14.8px; color: #dbeeff; line-height: 1.42; }
+  .gap-col span { font-size: 13.8px; color: #dbeeff; line-height: 1.36; }
+  .gap-col code { font: 700 13px Menlo, monospace; color: #7ee8e0; }
 </style>
 </head>
 <body>
 <main class="canvas">
-  <div class="eyebrow">CORTEX · KITE · COMPOSITION · EVIDENCE GATE</div>
-  <h1>上层推理与裁决分工：能拦住“编 ID”，拦不住“歪读原文”</h1>
-  <div class="subtitle">Cortex 负责有界找证据，KAR 判需求覆盖，KITE 做有限契约反事实检查，Evidence Gate 产出声明级证书。</div>
+  <div class="head">
+    <div>
+      <div class="eyebrow">CORTEX · KITE · COMPOSITION · EVIDENCE GATE</div>
+      <h1>上层推理与裁决分工：能拦住“编 ID”，拦不住“歪读原文”</h1>
+    </div>
+    <div class="subtitle">Cortex 找证据 · KAR 判覆盖 · KITE 做契约裁决</div>
+  </div>
 
   <section class="cortex-loop">
     <div class="loop-head">
@@ -159,11 +124,11 @@
       <span>默认上限：4 轮 / 80 候选 / 12 引用　·　硬上限：8 / 200 / 32</span>
     </div>
     <div class="steps">
-      <div class="step"><strong>1. 规范化问题</strong>生成子问题计划；不读取系统时钟，确保 <code>traceRoot</code> 可复现</div>
-      <div class="step"><strong>2. 检索轮次</strong>V4 词法或 V5 EQL；语义重排默认关闭，无内置向量库</div>
-      <div class="step guard"><strong>3. 宿主选 ID 闸</strong>模型仅见 ≤500 字摘录；编造未命中 ID 直接报错<br><code style="font-size:12px">CORTEX_MODEL_UNBOUND</code></div>
-      <div class="step"><strong>4. 可选 KAR/追问</strong>缺口触发改写查询；若本轮零新增证据则停止细化</div>
-      <div class="step"><strong>5. 封存三根</strong>输出 <code>traceRoot</code>、<code>answerRoot</code>、<code>evidenceRoot</code> 与引用清单</div>
+      <div class="step"><strong>1. 规范化问题</strong>拆分子问题；不读系统时钟，确保 <code>traceRoot</code> 可复现</div>
+      <div class="step"><strong>2. 检索轮次</strong>V4 词法或 V5 EQL；语义重排默认关，无内置向量库</div>
+      <div class="step guard"><strong>3. 宿主选 ID 闸</strong>仅见 ≤500 字摘录；编造未命中 ID 抛 <code>CORTEX_MODEL_UNBOUND</code></div>
+      <div class="step"><strong>4. 可选 KAR/追问</strong>缺口触发改写查询；零新增证据即停止细化</div>
+      <div class="step"><strong>5. 封存三根</strong>输出 <code>traceRoot</code>、<code>answerRoot</code>、<code>evidenceRoot</code></div>
     </div>
   </section>
 
@@ -216,11 +181,11 @@
   <section class="gap-bar">
     <div class="gap-col ok">
       <strong>✓ 协议层能强制保证的</strong>
-      <span>引用的 <code>evidenceId</code> 必须来自本轮检索；<code>answer/trace/evidenceRoot</code> 可独立重算；缺证或超预算一律显式弃权。</span>
+      <span>引用的 <code>evidenceId</code> 必来自本轮检索；三根可独立重算；缺证或超预算一律显式弃权。</span>
     </div>
     <div class="gap-col no">
       <strong>✗ 协议层不能替代的</strong>
-      <span>若模型选了真实的合同 ID，却把“签署后禁止取消”概括成“允许取消”，ID 校验照样通过——仍需语义蕴含评估与人工抽审。</span>
+      <span>选了真实合同 ID 却把“禁止取消”曲解为“允许取消”，ID 校验照样通过——仍需语义蕴含与人工抽审。</span>
     </div>
   </section>
 </main>

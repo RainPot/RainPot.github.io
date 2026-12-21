@@ -1104,6 +1104,7 @@ body.header-condensed .nav-links a:focus-visible .nav-tooltip {
 
 .markdown-content .post-figure img {
   margin: 0 auto;
+  max-width: min(100%, 800px);
 }
 
 .markdown-content .post-figure__caption {

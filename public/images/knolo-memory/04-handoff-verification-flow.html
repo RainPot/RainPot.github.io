@@ -6,62 +6,67 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    width: 1040px;
+    width: 1240px;
     background: #eef5fc;
     color: #0f2b46;
-    font: 17px/1.45 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    font: 16px/1.38 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
   }
   .canvas {
-    width: 1040px;
-    padding: 40px 40px 36px;
+    width: 1240px;
+    padding: 28px 34px 24px;
     background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #e8f5f4 100%);
   }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 16px;
+  }
   .eyebrow {
-    font: 700 15px/1.2 Menlo, monospace;
+    font: 700 13.5px/1.2 Menlo, monospace;
     color: #1565c0;
     letter-spacing: 0.08em;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
   }
-  h1 {
-    font-size: 33px;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-    margin-bottom: 8px;
-  }
-  .subtitle {
-    font-size: 18px;
-    color: #3f607d;
-    margin-bottom: 22px;
+  h1 { font-size: 27px; line-height: 1.25; letter-spacing: -0.02em; }
+  .subtitle { font-size: 15.5px; color: #3f607d; white-space: nowrap; }
+  .flow {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px;
+    margin-bottom: 12px;
   }
   .card {
     background: #ffffff;
     border: 1.5px solid #c9dcef;
-    border-radius: 12px;
-    padding: 18px 22px;
-    box-shadow: 0 5px 16px rgba(15, 43, 70, 0.045);
+    border-radius: 10px;
+    padding: 14px 17px;
+    box-shadow: 0 4px 12px rgba(15, 43, 70, 0.04);
   }
   .row-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
+    gap: 8px;
+    margin-bottom: 10px;
   }
-  .row-head b { font-size: 20px; color: #155da6; }
+  .row-head b { font-size: 17.5px; color: #155da6; }
   .row-head code {
-    font: 700 15px Menlo, monospace;
+    font: 700 13px Menlo, monospace;
     background: #eef6ff;
     color: #155da6;
-    padding: 4px 10px;
-    border-radius: 6px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    white-space: nowrap;
   }
   .quote-box {
     background: #f6fafe;
     border: 1px solid #d5e4f2;
-    border-radius: 8px;
-    padding: 13px 16px;
+    border-radius: 7px;
+    padding: 10px 13px;
   }
   .quote-text {
-    font: 700 20px/1.45 Menlo, monospace;
+    font: 700 16.5px/1.4 Menlo, monospace;
     color: #0f2b46;
     white-space: nowrap;
   }
@@ -69,155 +74,140 @@
     background: #b9efe4;
     color: #064e4b;
     padding: 0 3px;
-    border-bottom: 3px solid #0f766e;
+    border-bottom: 2.5px solid #0f766e;
     border-radius: 3px;
   }
   .ruler-line {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-top: 8px;
-    font: 14.5px Menlo, monospace;
+    margin-top: 7px;
+    font: 13px Menlo, monospace;
     color: #466580;
-    border-top: 2px solid #88a7c4;
-    padding-top: 5px;
+    border-top: 1.5px solid #88a7c4;
+    padding-top: 4px;
   }
-  .handoff-bar {
-    margin: 12px 0;
-    background: #10375c;
-    color: #eef7ff;
-    border-radius: 9px;
-    padding: 12px 18px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 14px;
-    font-size: 16px;
-  }
-  .handoff-bar code {
-    font: 700 15px Menlo, monospace;
-    color: #7ee8e0;
-  }
-  .check-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-  }
+  .check-stack { display: flex; flex-direction: column; gap: 8px; }
   .res {
-    border-radius: 8px;
-    padding: 12px 15px;
+    border-radius: 7px;
+    padding: 9px 13px;
     border: 1.5px solid var(--bd);
     background: var(--bg);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
   }
-  .res .lbl { font-weight: 700; font-size: 16px; color: var(--fg); }
-  .res code { font: 700 16px Menlo, monospace; color: #0f2b46; }
+  .res .lbl { font-weight: 700; font-size: 14px; color: var(--fg); margin-right: 8px; }
+  .res code { font: 700 14.5px Menlo, monospace; color: #0f2b46; }
   .res .tag {
-    font: 700 14.5px/1 Menlo, monospace;
-    padding: 5px 9px;
-    border-radius: 6px;
+    font: 700 13.5px/1 Menlo, monospace;
+    padding: 4px 9px;
+    border-radius: 5px;
     background: var(--pill);
     color: var(--fg);
-    white-space: nowrap;
   }
+  .handoff-bar {
+    margin-bottom: 14px;
+    background: #10375c;
+    color: #eef7ff;
+    border-radius: 8px;
+    padding: 9px 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    font-size: 14.5px;
+  }
+  .handoff-bar code { font: 700 14px Menlo, monospace; color: #7ee8e0; }
   .prim-title {
-    font: 700 15px/1.2 Menlo, monospace;
+    font: 700 13.5px/1.2 Menlo, monospace;
     color: #466580;
-    margin: 22px 0 11px;
+    margin-bottom: 8px;
     letter-spacing: 0.04em;
   }
-  .prim-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-  }
+  .prim-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .prim {
     background: #ffffff;
     border: 1.5px solid #c9dcef;
     border-top: 5px solid var(--c);
     border-radius: 9px;
-    padding: 14px 16px;
+    padding: 12px 14px;
   }
-  .prim h3 { font-size: 18px; color: var(--c); margin-bottom: 5px; }
+  .prim h3 { font-size: 16.5px; color: var(--c); margin-bottom: 4px; }
   .prim > code {
     display: block;
-    font: 700 13.5px/1.35 Menlo, monospace;
+    font: 700 13px/1.3 Menlo, monospace;
     color: #1f3e5a;
     background: #f2f7fc;
-    padding: 6px 8px;
+    padding: 5px 8px;
     border-radius: 5px;
-    margin: 7px 0;
+    margin: 5px 0 6px;
   }
+  .prim p { font-size: 14px; color: #365672; line-height: 1.38; }
   .prim p code {
-    font: 700 13.5px Menlo, monospace;
+    font: 700 13px Menlo, monospace;
     color: #1f3e5a;
     background: #f2f7fc;
-    padding: 1px 4px;
-    border-radius: 4px;
+    padding: 0 4px;
+    border-radius: 3px;
   }
-  .prim p { font-size: 14.8px; color: #365672; line-height: 1.42; }
 </style>
 </head>
 <body>
 <main class="canvas">
-  <div class="eyebrow">CROSS-AGENT VERIFICATION · MCP &amp; KIP-0028 / 0029</div>
-  <h1>跨 Agent 交接实测：先锁定快照，再按字节回读原文</h1>
-  <div class="subtitle">只调 knolo_verify 看不到消息篡改；真正抓出 30 天 → 14 天改写的是基于定位字段的回读比对。</div>
-
-  <section class="card">
-    <div class="row-head">
-      <b>会话 A · 检索与回执落盘（本地 MCP）</b>
-      <code>knolo_search("enterprise refunds") → match: "all"</code>
+  <div class="head">
+    <div>
+      <div class="eyebrow">CROSS-AGENT VERIFICATION · MCP &amp; KIP-0028 / 0029</div>
+      <h1>跨 Agent 交接实测：先锁定快照，再按字节回读原文</h1>
     </div>
-    <div class="quote-box">
-      <div class="quote-text">Annual enterprise refunds are available within <mark>30</mark> days.</div>
-      <div class="ruler-line">
-        <span>byte 0</span>
-        <span>注意：切片按 UTF-8 字节区间 [0, 55) 计算，中文不可用字符长度代替</span>
-        <span>byte 55 (exclusive)</span>
-      </div>
-    </div>
-  </section>
-
-  <div class="handoff-bar">
-    <span>▼</span>
-    <code>imageId · stateRoot · objectId · start=0 · end=55</code>
-    <span>＋ 待复核引文</span>
-    <span>▼</span>
+    <div class="subtitle">只调 knolo_verify 抓不到 30 → 14 的消息改写</div>
   </div>
 
-  <section class="card">
-    <div class="row-head">
-      <b>会话 B · 独立挂载与原文回读（modelCalled: false）</b>
-      <code>knolo_verify → knolo_get (STATE_ROOT 校验通过)</code>
-    </div>
-    <div class="check-grid">
-      <div class="res" style="--bg:#effbf8;--bd:#8dd1c7;--pill:#cef3ec;--fg:#065554">
-        <div>
-          <div class="lbl">传入原句</div>
-          <code>… within 30 days.</code>
-        </div>
-        <span class="tag">MATCH = true</span>
+  <div class="flow">
+    <section class="card">
+      <div class="row-head">
+        <b>会话 A · 检索与落盘</b>
+        <code>knolo_search → match: "all"</code>
       </div>
-      <div class="res" style="--bg:#fff4ef;--bd:#eab098;--pill:#ffe1d4;--fg:#9f3417">
-        <div>
-          <div class="lbl">篡改数字</div>
-          <code>… within 14 days.</code>
+      <div class="quote-box">
+        <div class="quote-text">Annual enterprise refunds are available within <mark>30</mark> days.</div>
+        <div class="ruler-line">
+          <span>byte 0</span>
+          <span>UTF-8 字节区间 [0, 55)，中文勿按字符数算</span>
+          <span>55 (excl.)</span>
         </div>
-        <span class="tag">MATCH = false</span>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <section class="card">
+      <div class="row-head">
+        <b>会话 B · 独立回读（modelCalled: false）</b>
+        <code>verify → get</code>
+      </div>
+      <div class="check-stack">
+        <div class="res" style="--bg:#effbf8;--bd:#8dd1c7;--pill:#cef3ec;--fg:#065554">
+          <div><span class="lbl">原句</span><code>… within 30 days.</code></div>
+          <span class="tag">MATCH = true</span>
+        </div>
+        <div class="res" style="--bg:#fff4ef;--bd:#eab098;--pill:#ffe1d4;--fg:#9f3417">
+          <div><span class="lbl">改写</span><code>… within 14 days.</code></div>
+          <span class="tag">MATCH = false</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="handoff-bar">
+    <span>交接载荷：</span>
+    <code>imageId · stateRoot · objectId · start=0 · end=55</code>
+    <span>＋ 待复核引文（先校 <code>STATE_ROOT</code>，再截取原文比对）</span>
+  </div>
 
   <div class="prim-title">KNOLO 提供的三种渐进式交接原语（按审计强度选择）</div>
   <div class="prim-grid">
     <section class="prim" style="--c:#1565c0">
       <h3>1. 轻量引文定位</h3>
       <code>stateRoot + objectId + [start, end]</code>
-      <p>接收方已持有同版镜像时，零网络成本验证某个引文字面是否被改写。不证明查询过程与授权决定。</p>
+      <p>接收方已持有同版镜像时，零网络成本验证引文字面是否被改写。不证明查询过程与授权决定。</p>
     </section>
     <section class="prim" style="--c:#0f766e">
       <h3>2. 离线回执包</h3>
