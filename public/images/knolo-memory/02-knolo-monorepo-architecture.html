@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Knolo 全栈分层架构：22 个包、29 份 KIP 与五套根摘要</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1040px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 17px/1.45 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  .canvas {
+    width: 1040px;
+    padding: 40px 40px 36px;
+    background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .eyebrow {
+    font: 700 15px/1.2 Menlo, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 33px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    font-size: 18px;
+    color: #3f607d;
+    margin-bottom: 24px;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 278px;
+    gap: 20px;
+    align-items: stretch;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .layer {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-left: 7px solid var(--c);
+    border-radius: 10px;
+    padding: 15px 18px;
+    box-shadow: 0 5px 16px rgba(15, 43, 70, 0.045);
+  }
+  .layer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .layer-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--c);
+  }
+  .layer-tag {
+    font: 700 14px/1 Menlo, monospace;
+    color: #4f6f8c;
+  }
+  .chips {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+  }
+  .chips.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .chips.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .chip {
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 7px;
+    padding: 8px 10px;
+  }
+  .chip code {
+    display: block;
+    font: 700 13.8px/1.25 Menlo, monospace;
+    color: #0f2b46;
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+  .chip span {
+    display: block;
+    font-size: 14.5px;
+    color: #355470;
+    line-height: 1.3;
+  }
+  .arrow-row {
+    text-align: center;
+    font: 700 14.5px/1 Menlo, monospace;
+    color: #52789a;
+    margin: -4px 0;
+  }
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .side-box {
+    background: #10375c;
+    color: #f3f9ff;
+    border-radius: 10px;
+    padding: 16px 16px 14px;
+  }
+  .side-box.light {
+    background: #ffffff;
+    color: #0f2b46;
+    border: 1.5px solid #c9dcef;
+  }
+  .side-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid rgba(190, 222, 250, 0.25);
+  }
+  .side-box.light .side-title {
+    border-bottom-color: #dde8f3;
+    color: #0f2b46;
+  }
+  .root-item {
+    margin-bottom: 9px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed rgba(190, 222, 250, 0.2);
+  }
+  .root-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+  .root-item code {
+    font: 700 15px/1.2 Menlo, monospace;
+    color: #7ee8e0;
+  }
+  .root-item span {
+    display: block;
+    font-size: 14.5px;
+    color: #d6ebff;
+    margin-top: 2px;
+  }
+  .rt-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid #e7eff7;
+    font-size: 15px;
+  }
+  .rt-item:last-child { border-bottom: 0; padding-bottom: 0; }
+  .rt-ver {
+    font: 700 14px/1 Menlo, monospace;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: #e6f2ff;
+    color: #155da6;
+  }
+  .rt-ver.warn {
+    background: #fff0e5;
+    color: #a53f21;
+  }
+  .rt-note {
+    font-size: 14px;
+    color: #54728e;
+    margin-top: 8px;
+    line-height: 1.38;
+  }
+  .boundary-note {
+    margin-top: 18px;
+    background: #fff7ed;
+    border: 1.5px solid #edc39a;
+    border-radius: 9px;
+    padding: 13px 18px;
+    font-size: 16px;
+    color: #7c2d12;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+  }
+  .boundary-note code {
+    font: 700 14.5px Menlo, monospace;
+    background: #ffebd6;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+<main class="canvas">
+  <div class="eyebrow">KNOLO-CORE MONOREPO · COMMIT 6b32d41 · 22 PACKAGES · 29 KIPS</div>
+  <h1>Knolo 全栈分层架构：内核只管确定性，宿主拥有模型</h1>
+  <div class="subtitle">核心库不连网、不读时钟、不调 LLM；KAR / Cortex / KITE / Composition 均通过独立子入口按需加载。</div>
+
+  <div class="layout">
+    <div class="stack">
+      <section class="layer" style="--c:#1565c0;--bg:#f2f8ff;--bd:#cfe2f7">
+        <div class="layer-head">
+          <span class="layer-title">L4 · 宿主集成与分发传输层</span>
+          <span class="layer-tag">Host owns LLM, network &amp; clock</span>
+        </div>
+        <div class="chips cols-4" style="grid-template-columns: 0.9fr 0.92fr 1.24fr 1.06fr">
+          <div class="chip"><code>@knolo/mcp</code><span>只读 stdio MCP</span></div>
+          <div class="chip"><code>@knolo/cli</code><span>6.2.12 发布/回执</span></div>
+          <div class="chip"><code>@knolo/exchange</code><span>Offer / Relay / 胶囊</span></div>
+          <div class="chip"><code>@knolo/box·code</code><span>技能与代码打包</span></div>
+        </div>
+        <div style="margin-top:8px;font-size:14.5px;color:#466580">框架适配器：<code>ai-sdk</code> · <code>openai-agents</code> · <code>mastra</code> · <code>openclaw</code> · <code>langchain</code> · <code>llamaindex</code> · <code>n8n-nodes-knolo</code></div>
+      </section>
+
+      <div class="arrow-row">▲ 受 pin 挂载 · 仅传摘要 / 回执 / 证据引用 ▼</div>
+
+      <section class="layer" style="--c:#4338ca;--bg:#f4f4ff;--bd:#d3d4f8">
+        <div class="layer-head">
+          <span class="layer-title">L3 · 证据检索、裁决与行为包层</span>
+          <span class="layer-tag">Opt-in subpaths</span>
+        </div>
+        <div class="chips">
+          <div class="chip"><code>/kar</code><span>五类前沿最小覆盖</span></div>
+          <div class="chip"><code>/cortex</code><span>有界多轮引用校验</span></div>
+          <div class="chip"><code>/kite</code><span>有限契约反事实裁决</span></div>
+          <div class="chip"><code>/composition</code><span>跨包引用与 Ed25519</span></div>
+          <div class="chip"><code>evidence-gate</code><span>声明级支持/冲突证书</span></div>
+          <div class="chip"><code>@knolo/reflex</code><span>确定性行为包与 MRS</span></div>
+        </div>
+      </section>
+
+      <div class="arrow-row">▲ 确定性查询计划 · deny-wins 策略过滤 ▼</div>
+
+      <section class="layer" style="--c:#0f766e;--bg:#f0faf8;--bd:#bfe5df">
+        <div class="layer-head">
+          <span class="layer-title">L2 · 查询、鉴权、回执与压缩层</span>
+          <span class="layer-tag">@knolo/core + @knolo/tools</span>
+        </div>
+        <div class="chips cols-2">
+          <div class="chip"><code>EQL V5 / textQuery</code><span>子串匹配 vs 整词/all/partial/any 回执</span></div>
+          <div class="chip"><code>Policy + Receipt Bundle</code><span>query/read 显式 deny 优先，离线可重放</span></div>
+          <div class="chip"><code>VQF-1 Codec (KIP-0027)</code><span>无损压缩 Objects / Events / Index，草案阶段</span></div>
+          <div class="chip"><code>memory/ (根导出别名陷阱)</code><span>本地追加日志 <b style="font:700 13.5px Menlo,monospace">createCortex</b>（非检索版）</span></div>
+        </div>
+      </section>
+
+      <div class="arrow-row">▲ canonical CBOR · knolo:&lt;domain&gt;:v1\0 ▼</div>
+
+      <section class="layer" style="--c:#0f2b46;--bg:#f2f5f8;--bd:#cbd6e2">
+        <div class="layer-head">
+          <span class="layer-title" style="white-space:nowrap">L1 · V5 镜像底座（KIP-0001~0004）</span>
+          <span class="layer-tag" style="white-space:nowrap">Dual superblock · fail-closed</span>
+        </div>
+        <div class="chips">
+          <div class="chip"><code>Header 16B + SB A/B</code><span>代次最高有效超级块</span></div>
+          <div class="chip"><code>Object / Event / Commit</code><span>不可变段与哈希链</span></div>
+          <div class="chip"><code>Sync / Merge / Lease</code><span>KIP-0012~0024 基础契约</span></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="sidebar">
+      <section class="side-box">
+        <div class="side-title">五套互不等价的 Root</div>
+        <div class="root-item"><code>stateRoot</code><span>整份 V5 镜像提交快照身份</span></div>
+        <div class="root-item"><code>knowledgeRoot</code><span>KAR 证据投影 <code>{id, text}</code> 摘要</span></div>
+        <div class="root-item"><code>compositionRoot</code><span>跨包引用清单及策略摘要</span></div>
+        <div class="root-item"><code>traceRoot</code><span>Cortex 多轮轨迹（不含时间戳）</span></div>
+        <div class="root-item"><code>InvarianceRoot</code><span>KITE 契约、规则与反事实输入</span></div>
+      </section>
+
+      <section class="side-box light">
+        <div class="side-title">多运行时能力对齐</div>
+        <div class="rt-item"><span>TS <code>@knolo/core</code></span><span class="rt-ver">6.2.6</span></div>
+        <div class="rt-item"><span>Python <code>knolo</code></span><span class="rt-ver warn">5.6.0</span></div>
+        <div class="rt-item"><span>Rust <code>core-rust</code></span><span class="rt-ver warn">5.5.1</span></div>
+        <div class="rt-item"><span>ICP Canister</span><span class="rt-ver warn">5.5.1</span></div>
+        <div class="rt-note">Python / Rust 仅回放公开 KAR V5 与 KITE 快照，不含 Cortex、Composition 与构包器。</div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="boundary-note">
+    <span><strong>核心约束：</strong>所有 <code>verify*</code> 只检查「字节与声明是否一致」，<strong>不判断现实真伪</strong>。</span>
+    <span style="white-space:nowrap">测试文件 <code>526</code>（Core <code>322</code>）</span>
+  </div>
+</main>
+</body>
+</html>

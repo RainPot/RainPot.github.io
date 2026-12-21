@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Cortex、KAR、KITE 与 Evidence Gate 的分工与防幻觉边界</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1040px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 17px/1.45 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  .canvas {
+    width: 1040px;
+    padding: 40px 40px 36px;
+    background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .eyebrow {
+    font: 700 15px/1.2 Menlo, monospace;
+    color: #4338ca;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 33px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    font-size: 18px;
+    color: #3f607d;
+    margin-bottom: 22px;
+  }
+  .cortex-loop {
+    background: #ffffff;
+    border: 1.5px solid #b9ccf0;
+    border-top: 6px solid #1565c0;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 5px 16px rgba(15, 43, 70, 0.045);
+  }
+  .loop-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+  }
+  .loop-head b { font-size: 20px; color: #155da6; }
+  .loop-head span {
+    font: 700 14px Menlo, monospace;
+    color: #466580;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+  .step {
+    background: #f4f8fe;
+    border: 1px solid #d1e2f5;
+    border-radius: 8px;
+    padding: 11px 11px;
+    font-size: 14.5px;
+    color: #27445e;
+    line-height: 1.38;
+  }
+  .step strong {
+    display: block;
+    font-size: 15.5px;
+    color: #0f2b46;
+    margin-bottom: 4px;
+  }
+  .step.guard {
+    background: #fff3ed;
+    border-color: #eab39a;
+  }
+  .step.guard strong { color: #9f3417; }
+  .step code {
+    font: 700 13.5px Menlo, monospace;
+    color: #155da6;
+  }
+  .step.guard code { color: #9f3417; }
+  .tri-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .mod {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-top: 6px solid var(--c);
+    border-radius: 10px;
+    padding: 16px 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .mod-title { font-size: 19px; font-weight: 700; color: var(--c); }
+  .mod-pkg { font: 700 13.5px/1.2 Menlo, monospace; color: #4f6f8c; }
+  .mod p { font-size: 15px; color: #314f6a; line-height: 1.42; }
+  .tag-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .tag {
+    font: 700 13px/1 Menlo, monospace;
+    background: var(--bg);
+    color: var(--c);
+    padding: 4px 7px;
+    border-radius: 5px;
+    border: 1px solid var(--bd);
+  }
+  .limits {
+    background: #f2f7fc;
+    border: 1px solid #d2e2f2;
+    border-radius: 9px;
+    padding: 11px 16px;
+    font-size: 15px;
+    color: #2f4f6b;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .limits code { font: 700 14px Menlo, monospace; color: #0f2b46; }
+  .gap-bar {
+    background: #10375c;
+    color: #eef7ff;
+    border-radius: 10px;
+    padding: 16px 22px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .gap-col strong {
+    display: block;
+    font-size: 16.5px;
+    margin-bottom: 4px;
+  }
+  .gap-col.ok strong { color: #7ee8e0; }
+  .gap-col.no strong { color: #ffb49a; }
+  .gap-col span { font-size: 14.8px; color: #dbeeff; line-height: 1.42; }
+</style>
+</head>
+<body>
+<main class="canvas">
+  <div class="eyebrow">CORTEX · KITE · COMPOSITION · EVIDENCE GATE</div>
+  <h1>上层推理与裁决分工：能拦住“编 ID”，拦不住“歪读原文”</h1>
+  <div class="subtitle">Cortex 负责有界找证据，KAR 判需求覆盖，KITE 做有限契约反事实检查，Evidence Gate 产出声明级证书。</div>
+
+  <section class="cortex-loop">
+    <div class="loop-head">
+      <b>Knolo Cortex 执行闭环（@knolo/core/cortex）</b>
+      <span>默认上限：4 轮 / 80 候选 / 12 引用　·　硬上限：8 / 200 / 32</span>
+    </div>
+    <div class="steps">
+      <div class="step"><strong>1. 规范化问题</strong>生成子问题计划；不读取系统时钟，确保 <code>traceRoot</code> 可复现</div>
+      <div class="step"><strong>2. 检索轮次</strong>V4 词法或 V5 EQL；语义重排默认关闭，无内置向量库</div>
+      <div class="step guard"><strong>3. 宿主选 ID 闸</strong>模型仅见 ≤500 字摘录；编造未命中 ID 直接报错<br><code style="font-size:12px">CORTEX_MODEL_UNBOUND</code></div>
+      <div class="step"><strong>4. 可选 KAR/追问</strong>缺口触发改写查询；若本轮零新增证据则停止细化</div>
+      <div class="step"><strong>5. 封存三根</strong>输出 <code>traceRoot</code>、<code>answerRoot</code>、<code>evidenceRoot</code> 与引用清单</div>
+    </div>
+  </section>
+
+  <div class="tri-grid">
+    <section class="mod" style="--c:#4338ca;--bg:#f2f2ff;--bd:#cdcff6">
+      <div class="mod-title">KITE 契约裁决</div>
+      <div class="mod-pkg">@knolo/core/kite</div>
+      <p>在有限规则、签名完整性声明与允许的反事实变更内给出裁决。缺记录 ≠ 否定。</p>
+      <div class="tag-wrap">
+        <span class="tag">WARRANTED_IN_SCOPE</span>
+        <span class="tag">SUPPORTED_OPEN_WORLD</span>
+        <span class="tag">REFUTED_IN_SCOPE</span>
+        <span class="tag">CONFLICTED</span>
+        <span class="tag">UNDERDETERMINED</span>
+        <span class="tag">BOUND_EXCEEDED</span>
+      </div>
+    </section>
+
+    <section class="mod" style="--c:#0f766e;--bg:#ebfaf7;--bd:#b2e3da">
+      <div class="mod-title">Evidence Gate</div>
+      <div class="mod-pkg">@knolo/evidence-gate</div>
+      <p>按声明级模态（事实/指令/条件/计算）校对字节区间与政策冲突，签发离线可重放证书。</p>
+      <div class="tag-wrap">
+        <span class="tag">supported</span>
+        <span class="tag">refuted</span>
+        <span class="tag">contested</span>
+        <span class="tag">conditional</span>
+        <span class="tag">unknown</span>
+      </div>
+    </section>
+
+    <section class="mod" style="--c:#b45309;--bg:#fff6ec;--bd:#efc79a">
+      <div class="mod-title">Composition &amp; Reflex</div>
+      <div class="mod-pkg">/composition · @knolo/reflex</div>
+      <p>前者用 sidecar 记录跨包引用（不合并 CEG、不覆盖子包 deny）；后者封装最小行为包。</p>
+      <div class="tag-wrap">
+        <span class="tag">mount</span>
+        <span class="tag">cited</span>
+        <span class="tag">used ≠ SATISFIED</span>
+        <span class="tag">MRS Optimizer</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="limits">
+    <span>KITE 默认硬预算：<code>5000 节点 · 2048 变体 · 2 变更 · 64 检索</code>（只可调低）</span>
+    <span>Composition 上限：<code>64 对象摘录 · 嵌套深度 8</code></span>
+  </div>
+
+  <section class="gap-bar">
+    <div class="gap-col ok">
+      <strong>✓ 协议层能强制保证的</strong>
+      <span>引用的 <code>evidenceId</code> 必须来自本轮检索；<code>answer/trace/evidenceRoot</code> 可独立重算；缺证或超预算一律显式弃权。</span>
+    </div>
+    <div class="gap-col no">
+      <strong>✗ 协议层不能替代的</strong>
+      <span>若模型选了真实的合同 ID，却把“签署后禁止取消”概括成“允许取消”，ID 校验照样通过——仍需语义蕴含评估与人工抽审。</span>
+    </div>
+  </section>
+</main>
+</body>
+</html>

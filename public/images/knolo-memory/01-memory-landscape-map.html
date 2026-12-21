@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>开源 Agent Memory 全景坐标：你在共享哪一层？</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1040px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 17px/1.45 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  .canvas {
+    width: 1040px;
+    padding: 40px 40px 36px;
+    background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .eyebrow {
+    font: 700 15px/1.2 Menlo, "SF Mono", monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 34px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    font-size: 18px;
+    color: #3f607d;
+    margin-bottom: 26px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+  .lane {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-top: 6px solid var(--c);
+    border-radius: 10px;
+    padding: 20px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 6px 20px rgba(15, 43, 70, 0.05);
+  }
+  .lane-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2ecf5;
+  }
+  .lane-tag {
+    font: 700 14px/1.2 Menlo, monospace;
+    color: var(--c);
+  }
+  .lane-title {
+    font-size: 21px;
+    font-weight: 700;
+    color: #0f2b46;
+  }
+  .lane-desc {
+    font-size: 15.5px;
+    color: #466580;
+  }
+  .card {
+    background: #f5f9fe;
+    border: 1px solid #dce8f3;
+    border-radius: 8px;
+    padding: 11px 13px;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+  .card-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f2b46;
+  }
+  .stars {
+    font: 700 14.5px/1 Menlo, monospace;
+    color: var(--c);
+    background: #ffffff;
+    border: 1px solid #d4e3f2;
+    padding: 3px 7px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .card-meta {
+    font-size: 15px;
+    color: #355470;
+    line-height: 1.4;
+  }
+  .knolo-band {
+    background: #10375c;
+    color: #f4f9ff;
+    border-radius: 12px;
+    padding: 22px 24px;
+    border: 2px solid #0b2946;
+    display: grid;
+    grid-template-columns: 248px 1fr;
+    gap: 24px;
+    align-items: center;
+    box-shadow: 0 10px 26px rgba(12, 42, 74, 0.14);
+  }
+  .knolo-left {
+    border-right: 1.5px solid rgba(190, 222, 250, 0.28);
+    padding-right: 20px;
+  }
+  .knolo-badge {
+    display: inline-block;
+    font: 700 14px/1 Menlo, monospace;
+    color: #082f2e;
+    background: #6ee7df;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .knolo-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 4px;
+  }
+  .knolo-sub {
+    font: 15px/1.4 Menlo, monospace;
+    color: #bfe0ff;
+  }
+  .knolo-points {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .kpt {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(190, 222, 250, 0.22);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .kpt strong {
+    display: block;
+    font-size: 17px;
+    color: #ffffff;
+    margin-bottom: 4px;
+  }
+  .kpt span {
+    font-size: 15px;
+    color: #d6ebff;
+    line-height: 1.4;
+  }
+  .footer {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    color: #466580;
+    padding: 0 2px;
+  }
+  .footer code {
+    font: 14.5px Menlo, monospace;
+    color: #155da6;
+  }
+</style>
+</head>
+<body>
+<main class="canvas">
+  <div class="eyebrow">AGENT MEMORY LANDSCAPE · 2026-12</div>
+  <h1>开源 Agent Memory 十大项目坐标：你在保存哪一层？</h1>
+  <div class="subtitle">前三列解决“让 Agent 记住并演化状态”；底部一层专门解决“把当时凭什么这么说交给另一个 Agent 核对”。</div>
+
+  <div class="grid">
+    <section class="lane" style="--c:#1565c0">
+      <div class="lane-head">
+        <span class="lane-tag">LAYER A · CONVERSATION &amp; OS</span>
+        <div class="lane-title">偏好记忆与状态内核</div>
+        <div class="lane-desc">写回及时、接入门槛低，重在跨会话个性化与自编辑状态</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-name">Mem0</span><span class="stars">70.8K ★</span></div>
+        <div class="card-meta">向量 + 图 + KV 混合提取；即插即用偏好与事实更新</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-name">Supermemory</span><span class="stars">32.3K ★</span></div>
+        <div class="card-meta">原子事实抽取；相似度 × 重要度 × 时间衰减排序</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-name">Letta (MemGPT)</span><span class="stars">25.8K ★</span></div>
+        <div class="card-meta">Core / Recall / Archival 分层，Agent 自改写 + Sleep-Time</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-name">LangMem</span><span class="stars">1.8K ★</span></div>
+        <div class="card-meta">LangGraph 原生热路径工具 + 后台异步反思整理</div>
+      </div>
+    </section>
+
+    <section class="lane" style="--c:#0f766e">
+      <div class="lane-head">
+        <span class="lane-tag">LAYER B · GRAPH &amp; TEMPORAL</span>
+        <div class="lane-title">经验网络与时序图谱</div>
+        <div class="lane-desc">保留关系、演化和失效区间，处理多跳推理与新旧冲突</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-name">Hindsight</span><span class="stars">75.5K ★</span></div>
+        <div class="card-meta">四类逻辑网络 + retain / recall / reflect + RRF 重排</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-name">Cognee</span><span class="stars">34.1K ★</span></div>
+        <div class="card-meta">本地优先文档/对话入图，图 + 向量混合构建持久记忆</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-name">Graphiti (Zep)</span><span class="stars">33.7K ★</span></div>
+        <div class="card-meta">双时态知识图谱，追踪事实有效期与历史失效边</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-name">MemOS</span><span class="stars">12.7K ★</span></div>
+        <div class="card-meta">类型化边 + 信任分 + 多 Cube 异步调度记忆 OS</div>
+      </div>
+    </section>
+
+    <section class="lane" style="--c:#b45309">
+      <div class="lane-head">
+        <span class="lane-tag">LAYER C · DOCS &amp; RAG</span>
+        <div class="lane-title">文档索引与本地真相源</div>
+        <div class="lane-desc">以可读文档或双层图索引为载体，服务知识库检索问答</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-name">LightRAG</span><span class="stars">41.2K ★</span></div>
+        <div class="card-meta">低层实体向量 + 高层概念图双路检索，降 GraphRAG 增量成本</div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-name">Basic Memory</span><span class="stars">5.0K ★</span></div>
+        <div class="card-meta">本地 Markdown 作为规范真相源，语义索引镜像 + MCP 读写</div>
+      </div>
+      <div class="card" style="background:#fff7ed;border-color:#f2cfa8">
+        <div class="card-top"><span class="card-name" style="color:#9a3412">共同盲区</span></div>
+        <div class="card-meta" style="color:#7c2d12">默认假设读写双方共享同一数据库与信任域；很少提供离线快照 Pin 与跨 Agent 确定性重放凭证</div>
+      </div>
+    </section>
+  </div>
+
+  <section class="knolo-band">
+    <div class="knolo-left">
+      <span class="knolo-badge">PORTABLE EVIDENCE LAYER</span>
+      <div class="knolo-title">Knolo (knolo-core)</div>
+      <div class="knolo-sub">916 ★ · Apache-2.0 · commit 6b32d41<br>TS 6.2.6 / Python 5.6.0 / Rust 5.5.1</div>
+    </div>
+    <div class="knolo-points">
+      <div class="kpt">
+        <strong>不可变知识镜像 V5</strong>
+        <span>单文件 CBOR + 域分离 SHA-256 + 双超级块，靠 <code>stateRoot</code> 锁定快照</span>
+      </div>
+      <div class="kpt">
+        <strong>只读 MCP 与回执</strong>
+        <span>本地验签挂载，字节区间回读，<code>receipt / offer / capsule</code> 离线复核</span>
+      </div>
+      <div class="kpt">
+        <strong>KAR / Cortex / KITE</strong>
+        <span>五类证据前沿最小覆盖、有界多轮引用拦截与有限契约反事实裁决</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">
+    <span>注：GitHub Star 数为 2026-12-21 通过 GitHub REST API 实采值，仅反映社区热度，不代表评测排名。</span>
+    <span><code>HiveForensics-AI/knolo-core</code></span>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>KAR V6 两阶段引擎：五类证据前沿与最小精确覆盖</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1040px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 17px/1.45 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  .canvas {
+    width: 1040px;
+    padding: 40px 40px 36px;
+    background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .eyebrow {
+    font: 700 15px/1.2 Menlo, monospace;
+    color: #0f766e;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 33px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    font-size: 18px;
+    color: #3f607d;
+    margin-bottom: 24px;
+  }
+  .pipeline {
+    display: grid;
+    grid-template-columns: 280px 28px 1fr 28px 280px;
+    align-items: stretch;
+    margin-bottom: 22px;
+  }
+  .arrow-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 700;
+    color: #5b82a3;
+  }
+  .stage {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-top: 6px solid var(--c);
+    border-radius: 10px;
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 5px 16px rgba(15, 43, 70, 0.045);
+  }
+  .st-num {
+    font: 700 13.5px/1 Menlo, monospace;
+    color: var(--c);
+  }
+  .st-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f2b46;
+  }
+  .pill-item {
+    background: #f4f8fc;
+    border: 1px solid #d7e5f2;
+    border-radius: 7px;
+    padding: 9px 11px;
+    font-size: 14.8px;
+    color: #294661;
+    line-height: 1.38;
+  }
+  .pill-item code {
+    font: 700 14px Menlo, monospace;
+    color: #0f2b46;
+  }
+  .frontiers {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .fr {
+    border-radius: 6px;
+    padding: 7px 4px;
+    text-align: center;
+    background: var(--bg);
+    border: 1.5px solid var(--bd);
+  }
+  .fr code {
+    display: block;
+    font: 700 15px/1.1 Menlo, monospace;
+    color: var(--fg);
+  }
+  .fr span {
+    display: block;
+    font-size: 13.5px;
+    color: var(--fg);
+    margin-top: 3px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid #c9dcef;
+    box-shadow: 0 5px 16px rgba(15, 43, 70, 0.04);
+  }
+  th, td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #e1ebf4;
+    font-size: 16px;
+  }
+  th {
+    background: #eef5fc;
+    color: #2e4d6a;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  tr:last-child td { border-bottom: 0; }
+  td code {
+    font: 700 14.5px Menlo, monospace;
+    color: #0f2b46;
+  }
+  .st {
+    display: inline-block;
+    font: 700 13.5px/1 Menlo, monospace;
+    padding: 5px 8px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .st-ok { background: #dcf7f1; color: #065a52; }
+  .st-warn { background: #ffece4; color: #9f3417; }
+  .st-gray { background: #edf2f7; color: #364b5f; }
+  .foot-banner {
+    margin-top: 16px;
+    background: #10375c;
+    color: #eef7ff;
+    border-radius: 10px;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 16px;
+  }
+  .foot-banner strong { color: #7ee8e0; }
+</style>
+</head>
+<body>
+<main class="canvas">
+  <div class="eyebrow">KNOLO V6 · KAR-1 ENGINE (evaluate.ts → closure.ts → cover.ts)</div>
+  <h1>KAR 两阶段引擎：五类证据前沿与最小精确覆盖</h1>
+  <div class="subtitle">不按向量相似度排 Top-K，而是在已提交证据图上按声明式计划求解“满足要求的最小证据集”。</div>
+
+  <section class="pipeline">
+    <div class="stage" style="--c:#1565c0">
+      <div class="st-num">STAGE 01 · BIND &amp; ANCHOR</div>
+      <div class="st-title">校验三件套并定起点</div>
+      <div class="pill-item"><code>knowledge.knolo</code><br>V5 镜像提取投影 <code>knowledgeRoot</code></div>
+      <div class="pill-item"><code>knowledge.kar.json</code><br>由 CEG YAML 编译，核对图绑定</div>
+      <div class="pill-item"><code>plan.json → anchor</code><br>本例指定 <code>customer</code> 节点 (depth=0)</div>
+    </div>
+
+    <div class="arrow-col">→</div>
+
+    <div class="stage" style="--c:#0f766e">
+      <div class="st-num">STAGE 02 · closeFrontiers() BFS</div>
+      <div class="st-title">按 (node, frontier) 去重遍历</div>
+      <div class="pill-item">只走 <code>frontierMap</code> 中显式登记的关系；每层 <code>next.sort(stateOrder)</code> 保证路径证人唯一且确定。</div>
+      <div class="frontiers">
+        <div class="fr" style="--bg:#ebf5ff;--bd:#90c2f0;--fg:#135596"><code>F_S</code><span>支持</span></div>
+        <div class="fr" style="--bg:#fff1ec;--bd:#e8a991;--fg:#9a3412"><code>F_O</code><span>反对</span></div>
+        <div class="fr" style="--bg:#f4f3ff;--bd:#b4b8f2;--fg:#3730a3"><code>F_Q</code><span>限定</span></div>
+        <div class="fr" style="--bg:#fef9e7;--bd:#e8ca74;--fg:#854d0e"><code>F_T</code><span>时效</span></div>
+        <div class="fr" style="--bg:#ebf8f6;--bd:#85cdc4;--fg:#0f6f67"><code>F_A</code><span>权威</span></div>
+      </div>
+      <div class="pill-item">绑定需通过 <code>asOf</code> 有效期与 <code>minAuthority</code> 检查；超出节点/边预算即报 <code>CLOSURE_BOUND_EXCEEDED</code>。</div>
+    </div>
+
+    <div class="arrow-col">→</div>
+
+    <div class="stage" style="--c:#4338ca">
+      <div class="st-num">STAGE 03 · selectCover()</div>
+      <div class="st-title">最小精确覆盖求解</div>
+      <div class="pill-item"><code>minimumCoverPool</code><br>同掩码仅保留字典序最小 ID，大幅压缩组合池</div>
+      <div class="pill-item"><code>size = 0 .. bound</code><br>逐阶枚举，无近似降级；默认预算 <code>10,000</code> 次访问</div>
+      <div class="pill-item">超过 ~15 种独立需求掩码易触顶返回 <code>SEARCH_BOUND_EXCEEDED</code></div>
+    </div>
+  </section>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:270px">相对合同原计划的单变量改动</th>
+        <th style="width:98px">反对候选</th>
+        <th style="width:338px">求解状态</th>
+        <th style="width:144px">选中证据</th>
+        <th style="width:94px">verifyKar</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>原计划（<code>F_S=1, F_O=1</code>）</td>
+        <td>1</td>
+        <td><span class="st st-ok">SATISFIED</span></td>
+        <td>政策 + 合同</td>
+        <td><code>true</code></td>
+      </tr>
+      <tr>
+        <td>反对下限改为 <code>floors.F_O = "0"</code></td>
+        <td>1</td>
+        <td><span class="st st-ok">SATISFIED</span></td>
+        <td>仅政策</td>
+        <td><code>true</code></td>
+      </tr>
+      <tr>
+        <td>删掉 <code>frontierMap.prohibits</code></td>
+        <td>0</td>
+        <td><span class="st st-warn" style="font-size:12.4px">UNSATISFIED_EVIDENCE_REQUIREMENTS</span></td>
+        <td>空</td>
+        <td><code>true</code></td>
+      </tr>
+      <tr>
+        <td>访问预算 <code>maxCoverVisits = 1</code></td>
+        <td>1</td>
+        <td><span class="st st-gray">SEARCH_BOUND_EXCEEDED</span></td>
+        <td>空</td>
+        <td><code>true</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="foot-banner" style="gap:24px">
+    <span style="font-size:15.2px"><strong>关键结论：</strong>四次 <code>verifyKar</code> 全为 <code>true</code>——重放只证“给定计划算出该结果”，含预算耗尽。</span>
+    <span style="white-space:nowrap;background:rgba(255,255,255,0.12);padding:5px 10px;border-radius:6px">交接必附 <code>plan.json</code></span>
+  </div>
+</main>
+</body>
+</html>

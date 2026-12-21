@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>V5 知识镜像二进制布局：从字节头到根摘要的防篡改链</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1040px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 17px/1.45 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  .canvas {
+    width: 1040px;
+    padding: 40px 40px 36px;
+    background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .eyebrow {
+    font: 700 15px/1.2 Menlo, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 33px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    font-size: 18px;
+    color: #3f607d;
+    margin-bottom: 24px;
+  }
+  .byte-strip-wrap {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-radius: 12px;
+    padding: 20px 20px 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 16px rgba(15, 43, 70, 0.045);
+  }
+  .strip-label {
+    font: 700 14.5px/1.2 Menlo, monospace;
+    color: #466580;
+    margin-bottom: 12px;
+  }
+  .byte-strip {
+    display: grid;
+    grid-template-columns: 102px 118px 118px 1.2fr 1.15fr 1.18fr 104px;
+    gap: 8px;
+  }
+  .blk {
+    border-radius: 8px;
+    padding: 12px 9px;
+    border: 1.5px solid var(--bd);
+    background: var(--bg);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 112px;
+  }
+  .blk-off {
+    font: 700 13px/1.2 Menlo, monospace;
+    color: #4f6f8c;
+  }
+  .blk-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .blk-detail {
+    font: 13.5px/1.3 Menlo, monospace;
+    color: #2f4d68;
+  }
+  .strip-foot {
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    color: #466580;
+  }
+  .strip-foot code {
+    font: 700 14px Menlo, monospace;
+    color: #155da6;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .panel {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-top: 5px solid var(--c);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .panel h2 {
+    font-size: 20px;
+    color: var(--c);
+    margin-bottom: 12px;
+  }
+  .field-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .field {
+    display: grid;
+    grid-template-columns: 192px 1fr;
+    gap: 10px;
+    align-items: baseline;
+    font-size: 15px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e8f0f7;
+  }
+  .field:last-child { border-bottom: 0; padding-bottom: 0; }
+  .field code {
+    font: 700 14.5px/1.25 Menlo, monospace;
+    color: #0f2b46;
+  }
+  .field span { color: #365672; }
+  .warn-box {
+    background: #10375c;
+    color: #f4f9ff;
+    border-radius: 10px;
+    padding: 18px 22px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+  .warn-box h3 {
+    font-size: 19px;
+    color: #ffd599;
+    margin-bottom: 6px;
+  }
+  .warn-box p {
+    font-size: 15.5px;
+    color: #dceeff;
+    line-height: 1.48;
+  }
+  .warn-box code {
+    font: 700 14px Menlo, monospace;
+    color: #7ee8e0;
+  }
+  .chain-pill {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(190, 222, 250, 0.25);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font: 14.5px/1.6 Menlo, monospace;
+    color: #e6f3ff;
+  }
+  .chain-pill strong { color: #7ee8e0; }
+</style>
+</head>
+<body>
+<main class="canvas">
+  <div class="eyebrow">KIP-0001 · KNOWLEDGE IMAGE V5 BINARY LAYOUT</div>
+  <h1>V5 知识镜像二进制布局：从字节头到根摘要的防篡改链</h1>
+  <div class="subtitle">全部整数字段采用小端序，无填充顺序拼接；任何越界、重复段、非法 CBOR 或摘要不匹配均 fail-closed。</div>
+
+  <section class="byte-strip-wrap">
+    <div class="strip-label">OFFSET 0 ──────────────── 单文件 .knolo 物理布局（无填充顺序拼接） ──────────────── EOF</div>
+    <div class="byte-strip">
+      <div class="blk" style="--bg:#e7eef6;--bd:#9cb3ca;--fg:#0f2b46">
+        <div class="blk-off">0..16 (16B)</div>
+        <div class="blk-name">Header</div>
+        <div class="blk-detail">KNLOV5\0\0<br>v5 · sb=128</div>
+      </div>
+      <div class="blk" style="--bg:#e6f2ff;--bd:#7ab0e5;--fg:#155da6">
+        <div class="blk-off">16..144 (128B)</div>
+        <div class="blk-name">Superblock A</div>
+        <div class="blk-detail">KNLOSB1\0<br>gen · ptr · root</div>
+      </div>
+      <div class="blk" style="--bg:#e6f2ff;--bd:#7ab0e5;--fg:#155da6">
+        <div class="blk-off">144..272 (128B)</div>
+        <div class="blk-name">Superblock B</div>
+        <div class="blk-detail">撕裂写容错<br>取最高有效代次</div>
+      </div>
+      <div class="blk" style="--bg:#ebf8f6;--bd:#7dc4ba;--fg:#0f6f67">
+        <div class="blk-off">272+ · kind=1</div>
+        <div class="blk-name">Objects 段</div>
+        <div class="blk-detail">48B KSEG 头<br>source/chunk/claims</div>
+      </div>
+      <div class="blk" style="--bg:#f4f3ff;--bd:#a5a8ea;--fg:#3730a3">
+        <div class="blk-off">kind=2</div>
+        <div class="blk-name">Events 段</div>
+        <div class="blk-detail">KSEG 48B 头<br>actor · parents<br>transactionId</div>
+      </div>
+      <div class="blk" style="--bg:#fff4e8;--bd:#e2b27c;--fg:#9a4412">
+        <div class="blk-off">kind=3</div>
+        <div class="blk-name">Commit 段</div>
+        <div class="blk-detail"><span style="white-space:nowrap">KSEG 48B 头</span><br>汇总子根与<br>逻辑段摘要</div>
+      </div>
+      <div class="blk" style="--bg:#f5f7fa;--bd:#c5cfd9;--fg:#45586b">
+        <div class="blk-off">kind ≥ 128</div>
+        <div class="blk-name">可选段</div>
+        <div class="blk-detail">VQF1 索引等<br>未知可跳过</div>
+      </div>
+    </div>
+    <div class="strip-foot">
+      <span>每个 <code>KSEG</code> 头固定 48B：<code>magic(4) + kind(1) + schema(1) + flags(2) + length(8) + digest(32)</code></span>
+      <span>上限：单段 ≤512 MiB · 总段数 ≤1024</span>
+    </div>
+  </section>
+
+  <div class="two-col">
+    <section class="panel" style="--c:#1565c0">
+      <h2>Superblock (128B) 与双槽恢复</h2>
+      <div class="field-list">
+        <div class="field"><code>0..8 / 8..16</code><span><code>KNLOSB1\0</code> + 单调递增 <code>generation</code></span></div>
+        <div class="field"><code>16..32</code><span>目标 Commit 段偏移与长度（必须界内）</span></div>
+        <div class="field"><code>32..64</code><span><code>commitDigest</code>（32B 原始摘要）</span></div>
+        <div class="field"><code>64..96</code><span><code>stateRoot</code>（由 commitDigest 派生）</span></div>
+        <div class="field"><code>96..128</code><span>前 96B 的 <code>knolo:superblock:v1</code> 哈希</span></div>
+      </div>
+    </section>
+
+    <section class="panel" style="--c:#0f766e">
+      <h2>Commit 记录汇总的核心字段</h2>
+      <div class="field-list">
+        <div class="field"><code>parents / sequence</code><span>指向父提交摘要与递增提交序号</span></div>
+        <div class="field"><code>objectSegmentDigest</code><span>逻辑 CBOR 载荷哈希（VQF1 压缩前）</span></div>
+        <div class="field"><code>eventSegmentDigest</code><span>事件段逻辑 CBOR 载荷哈希</span></div>
+        <div class="field"><code>objectRoot / eventRoot</code><span>排序后全量 ID 数组的扁平 CBOR 摘要</span></div>
+        <div class="field"><code>policyRoot / schemaRoot</code><span>内嵌鉴权策略与模式版本摘要</span></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="warn-box">
+    <div>
+      <h3>容易写错的源码事实：objectRoot 不是 Merkle Tree</h3>
+      <p>KIP-0029 明确声明：<code>objectRoot</code> 是排序后全量 <code>objectIds</code> 列表的<strong>扁平 CBOR 摘要</strong>。因此 <code>exchange-capsule</code> 交付局部对象子集（最多 64 个）时，必须附带完整 ID 列表与 Commit，而非 O(log N) Merkle 兄弟路径。</p>
+    </div>
+    <div class="chain-pill">
+      <strong>domain-separated SHA-256</strong><br>
+      H("knolo:&lt;domain&gt;:v1\0" || bytes)<br>
+      <strong>objectId</strong> = H("object", cbor({kind,bytes,meta}))<br>
+      <strong>stateRoot</strong> = H("state", digestBytes(commitDigest))
+    </div>
+  </section>
+</main>
+</body>
+</html>
