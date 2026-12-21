@@ -53,19 +53,21 @@ readingTime: 32
 | **[LightRAG](https://github.com/HKUDS/LightRAG)** | `41.2K ★` · MIT | Python | 双层图 + 向量索引（低层实体细节 + 高层概念关系），支持 `mix` 联合检索 | 面向文档增量入库，弱化会话矛盾追踪 | 成本敏感的企业文档 RAG、需要兼顾局部细节与全局概念的问答 |
 | **[Cognee](https://github.com/topoteretes/cognee)** | `34.1K ★` · Apache-2.0 | Python | 本地优先的图 + 向量记忆 SDK；把文档、代码、对话抽成可查询的语义图与聚类 | 偏静态知识图谱构建，双时态能力需更高配置 | 本地隐私敏感的机构知识库、数据密集型 GraphRAG |
 | **[Graphiti](https://github.com/getzep/graphiti)** | `33.7K ★` · Apache-2.0 | Python | 实时**时序知识图谱**（Zep 核心引擎），为实体关系边挂上有效时间区间 | **强项**：旧事实标记失效而不物理抹除，支持历史回溯 | 套餐变更、职务迁移等「昨天成立、今天失效」的业务状态 |
-| **[Supermemory](https://github.com/supermemoryai/supermemory)** | `32.3K ★` · MIT | TypeScript | 云原生 / 单机 SQLite 记忆引擎；抽取原子事实，按 `Similarity × Importance × Recency` 排序 | 靠时间衰减降权旧信息，非严格双时态边 | 个人知识助手、IDE 插件与低运维成本上下文引擎 |
+| **[Supermemory](https://github.com/supermemoryai/supermemory)** | `32.3K ★` · MIT（公开 SDK/组件；**自托管服务端闭源**） | TypeScript | 托管平台或单二进制自托管（内嵌图引擎 + 默认本地 `Xenova/bge-base-en-v1.5` embedding + 混合语义检索；自托管免费 lite 额度 10,000 文档，Connectors 与 MCP 仅托管版提供） | 官方说明支持知识更新、矛盾处理与过期遗忘（服务端代码未公开，内部排序与存储细节无法从源码核对） | 个人知识助手、Coding 插件与低运维接入（选型时注意区分 SDK 开源与服务端闭源） |
 | **[Letta（MemGPT）](https://github.com/letta-ai/letta)** | `25.8K ★` · Apache-2.0 | Python / TS | 类操作系统分页：Core（上下文可改写块）/ Recall（历史）/ Archival（外部库）；近年演进出 Git 版本化的 MemFS 与 Sleep-Time 后台整理 | Agent 主动调用工具重写 Core 块，或休眠期反思合并 | 长期驻留自治数字员工、需要自我编辑状态与人设的工作流 |
-| **[MemOS](https://github.com/MemTensor/MemOS)** | `12.7K ★` · Apache-2.0 | TypeScript | 单文件 SQLite / 多 Cube 记忆 OS；类型化图边 + 信任分 + `MemScheduler` 异步调度 | 带时间有效窗口与来源信任分 | 多模态/多工具协作的本地记忆 OS、MCP 跨客户端共享个人记忆 |
+| **[MemOS（自托管服务）](https://github.com/MemTensor/MemOS/blob/6c63b6eb8c0345c3075d00014899736b527d9073/pyproject.toml#L1-L31)** | `12.7K ★` · Apache-2.0 | Python (`>=3.10`) | `MemoryOS` 后端服务（README 标配 Neo4j + Qdrant）；多 Cube 知识库管理 + `MemScheduler` 异步写入调度 | 面向多用户/多项目/Agent 隔离与受控共享 | 需要高并发异步调度、多知识库（Cube）隔离的服务端记忆底座 |
+| **[MemOS（本地插件）](https://github.com/MemTensor/MemOS/blob/6c63b6eb8c0345c3075d00014899736b527d9073/docs/en/openclaw/local_plugin.md#L6-L18)** | 同仓子包 · 包声明 MIT | Node.js (`>=22`) | `@memtensor/memos-local-plugin`：本地 SQLite 持久化 + L1 Trace / L2 Policy / L3 World Model / Skill 四层 + 向量/FTS5/关键词/错误签名三层检索（RRF + MMR）与本地 Viewer（**不含服务端 `MemScheduler`**） | 靠任务执行结果与用户反馈更新策略、沉淀可调用 Skill | OpenClaw / Hermes / DeepSeek Harness 等本机 Agent 的隐私优先经验库 |
 | **[Basic Memory](https://github.com/basicmachines-co/basic-memory)** | `5.0K ★` · AGPL-3.0 | Python | 本地 **Markdown 文件作为唯一真相源**，旁边挂语义向量镜像 + MCP 读写 | 靠文件修改与 Git 历史管理（人类可直接打开改） | 开发者笔记、与 Obsidian/Coding Agent 共用的透明项目记忆 |
 | **[LangMem](https://github.com/langchain-ai/langmem)** | `1.8K ★` · MIT | Python | LangGraph 原生原语：热路径管理/搜索工具 + 后台异步记忆管理器与 prompt 优化 | 写入时机可控（当场写 vs 会话后反思合并） | 已重度采用 LangGraph 的多 Agent 状态图系统 |
 | **[Knolo](https://github.com/HiveForensics-AI/knolo-core)** | `916 ★` · Apache-2.0 | TS / Rust / Py | **不可变 V5 知识镜像** + 内容寻址 + 只读 MCP + KAR 最小证据覆盖 + KITE 契约裁决 | 不做静默覆盖；靠新提交 + `stateRoot` 锁定历史版本，`validFrom/Until` 过滤绑定 | **跨信任边界交接、离线合规复核、要求证明“没漏掉反例”的审计场景** |
 
-### 四个很容易被榜单掩盖的关键差异
+### 五个很容易被榜单掩盖的关键差异
 
 1. **写入时机与控制权不同**。Mem0、Supermemory 偏向把提取管线藏在 SDK 后面，你只管 `add` 对话；Letta 和 LangMem 把“什么时候写、写进哪块”交给 Agent 自己决定或放到休眠/后台任务里；Basic Memory 甚至把最终真相交还给人类能直接编辑的 Markdown 文件。
-2. **对待“旧事实”的态度不同**。开头的退款案例里，用户申请那天是年付、今天改成月付，两条事实在时间线上都为真。普通向量库同时召回两条，大模型很容易把它们当成相互冲突的噪声；Graphiti（以及 MemOS 的时间窗口）通过失效时间边把它们排到不同区间；而 Knolo 更进一步——**直接把整份资料冻结成不可变快照，复核昨天工单时读昨天的 `stateRoot`**，根本不让新政策覆盖昨天的上下文。
-3. **基准测试分数（LoCoMo / LongMemEval / BEAM）必须连同评测脚手架一起看**。这几年社区反复踩过同一个坑：同一套框架在自己仓库里的 LoCoMo / LongMemEval 分数，换个评测方或换个裁判模型（比如 GPT-4o 换到更强推理模型）就会大幅波动。更有价值的指标是把**检索召回**和**生成作答**拆开测（例如 Cognee 开源了逐题判定与 prompt），并且专门测**陈旧事实冲突（staleness）**。记住一条工程原则：**只看分数不看 harness，几乎必然选错型。**
-4. **跨信任边界复核是前三列的共同盲区**。上面十个项目大多默认：写记忆的 Agent 和读记忆的 Agent **共连同一个后端数据库或本地目录，且彼此信任**。一旦换成“客服系统不能开放记忆库直连，只能把一份获准共享的材料发给独立复核方，或者要离线重放当时的决策”，它们大多没有原生契约——这正是 Knolo 真正切入的生态位。
+2. **对待“旧事实”的态度不同**。开头的退款案例里，用户申请那天是年付、今天改成月付，两条事实在时间线上都为真。普通向量库同时召回两条，大模型很容易把它们当成相互冲突的噪声；Graphiti 通过失效时间边把它们排到不同区间；而 Knolo 更进一步——**直接把整份资料冻结成不可变快照，复核昨天工单时读昨天的 `stateRoot`**，根本不让新政策覆盖昨天的上下文。
+3. **开源许可证与部署形态也要拆开核对**。选型最容易踩两个坑：一是**「能自托管 ≠ 服务端开源」**——例如 [Supermemory 自托管文档](https://github.com/supermemoryai/supermemory/blob/60d66ae892cdb380d3a70aff2a82f391ac29bea8/apps/docs/self-hosting/overview.mdx)明确写明公开仓库只含 SDK 等组件，可下载的自托管服务端二进制来自独立的闭源仓库；二是**同仓多形态混淆**——例如 MemOS 的 `pyproject.toml`（Python / Apache-2.0、带 `MemScheduler` 的自托管服务）和 `apps/memos-local-plugin`（Node.js + SQLite、包声明 MIT 的本地插件）是两套运行时与许可，评估本地插件时不能把服务端的调度能力算到它头上。
+4. **基准测试分数（LoCoMo / LongMemEval / BEAM）必须连同评测脚手架一起看**。这几年社区反复踩过同一个坑：同一套框架在自己仓库里的 LoCoMo / LongMemEval 分数，换个评测方或换个裁判模型（比如 GPT-4o 换到更强推理模型）就会大幅波动。更有价值的指标是把**检索召回**和**生成作答**拆开测（例如 Cognee 开源了逐题判定与 prompt），并且专门测**陈旧事实冲突（staleness）**。记住一条工程原则：**只看分数不看 harness，几乎必然选错型。**
+5. **跨信任边界复核是前三列的共同盲区**。上面十个项目大多默认：写记忆的 Agent 和读记忆的 Agent **共连同一个后端数据库或本地目录，且彼此信任**。一旦换成“客服系统不能开放记忆库直连，只能把一份获准共享的材料发给独立复核方，或者要离线重放当时的决策”，它们大多没有原生契约——这正是 Knolo 真正切入的生态位。
 
 ---
 
@@ -500,7 +502,9 @@ KAR 只回答“声明的证据要求是否被满足”；再往上的 **KITE** 
 | facts 会随时间演变、要查“当时是什么” | **Graphiti（Zep）** | 双时态边原生处理失效与历史回溯 | 入图 LLM 成本较高，先评估吞吐预算 |
 | 本地优先文档/代码库 GraphRAG | **Cognee** / **LightRAG** | 前者偏语义记忆 SDK，后者兼顾低成本增量与双层检索 | 关注评估 harness 是否拆分检索与生成 |
 | 人类也要直接读、改、Git 管理记忆 | **Basic Memory** | Markdown 作为唯一真相源，对开发者极友好 | AGPL-3.0 协议，闭源商用先过法务 |
-| 极简云端/单机记忆，注重衰减排序 | **Supermemory** | TypeScript 体验顺滑，带重要度 × 时效衰减 | 非严格双时态，强审计场景不够用 |
+| 托管优先或单二进制本地接入（接受服务端闭源） | **Supermemory** | TypeScript SDK 开源、单二进制免配库、自带本地默认 embedding | 自托管服务端二进制闭源且免费额度 10,000 文档；Connectors/MCP 仅限托管版 |
+| 多用户/多项目后端异步调度记忆服务 | **MemOS（自托管服务）** | Python / Apache-2.0，多 Cube 隔离 + `MemScheduler` | 依赖 Neo4j + Qdrant，运维体量明显高于本地插件 |
+| OpenClaw / Hermes 本机隐私经验沉淀 | **MemOS（本地插件）** | Node.js + SQLite，包声明 MIT，含 L1–L3 / Skill 与 Viewer | 与服务端是两套运行时，**不包含服务端 `MemScheduler`** |
 | **跨信任边界交接、离线审计、防漏反例** | **Knolo** | 单文件快照 + pin + 字节回读 + KAR/KITE 可重放证书 | 语义入图仍需人工复核；只解决完整性不解决真伪 |
 
 放回文章开头的客服系统，最稳妥的落地不是“选一个项目一把梭”，而是把三类状态拆开放在最合适的地方：
@@ -565,5 +569,5 @@ for (const change of ['base', 'optional', 'unmapped', 'budget']) {
 1. [HiveForensics-AI/knolo-core](https://github.com/HiveForensics-AI/knolo-core/tree/6b32d41f91616cb8a7715a974fbe9785442fb70d)（本文全部源码引用基准）
 2. [KIP-0001: V5 Knowledge Image container](https://github.com/HiveForensics-AI/knolo-core/blob/6b32d41f91616cb8a7715a974fbe9785442fb70d/spec/KIP-0001-v5-container.md) · [KIP-0028: Exchange Offer](https://github.com/HiveForensics-AI/knolo-core/blob/6b32d41f91616cb8a7715a974fbe9785442fb70d/spec/KIP-0028-exchange-offer-v1.md) · [KIP-0029: Exchange Capsule](https://github.com/HiveForensics-AI/knolo-core/blob/6b32d41f91616cb8a7715a974fbe9785442fb70d/spec/KIP-0029-exchange-capsule-v1.md)
 3. [KAR 文档总览](https://github.com/HiveForensics-AI/knolo-core/blob/6b32d41f91616cb8a7715a974fbe9785442fb70d/docs/kar/README.md) · [Cortex 文档](https://github.com/HiveForensics-AI/knolo-core/blob/6b32d41f91616cb8a7715a974fbe9785442fb70d/docs/cortex/README.md) · [KITE 文档](https://github.com/HiveForensics-AI/knolo-core/blob/6b32d41f91616cb8a7715a974fbe9785442fb70d/docs/kite/README.md) · [Composition 文档](https://github.com/HiveForensics-AI/knolo-core/blob/6b32d41f91616cb8a7715a974fbe9785442fb70d/docs/composition/README.md) · [VQF-1 冻结边界](https://github.com/HiveForensics-AI/knolo-core/blob/6b32d41f91616cb8a7715a974fbe9785442fb70d/docs/VQF1_FORMAT_FREEZE.md)
-4. 开源 Agent Memory 对比仓库：[Hindsight](https://github.com/hindsightai/hindsight) · [Mem0](https://github.com/mem0ai/mem0) · [LightRAG](https://github.com/HKUDS/LightRAG) · [Cognee](https://github.com/topoteretes/cognee) · [Graphiti](https://github.com/getzep/graphiti) · [Supermemory](https://github.com/supermemoryai/supermemory) · [Letta](https://github.com/letta-ai/letta) · [MemOS](https://github.com/MemTensor/MemOS) · [Basic Memory](https://github.com/basicmachines-co/basic-memory) · [LangMem](https://github.com/langchain-ai/langmem)
+4. 开源 Agent Memory 对比仓库：[Hindsight](https://github.com/hindsightai/hindsight) · [Mem0](https://github.com/mem0ai/mem0) · [LightRAG](https://github.com/HKUDS/LightRAG) · [Cognee](https://github.com/topoteretes/cognee) · [Graphiti](https://github.com/getzep/graphiti) · [Supermemory](https://github.com/supermemoryai/supermemory)（[自托管说明](https://github.com/supermemoryai/supermemory/blob/60d66ae892cdb380d3a70aff2a82f391ac29bea8/apps/docs/self-hosting/overview.mdx)） · [Letta](https://github.com/letta-ai/letta) · [MemOS](https://github.com/MemTensor/MemOS)（[服务端 `pyproject.toml`](https://github.com/MemTensor/MemOS/blob/6c63b6eb8c0345c3075d00014899736b527d9073/pyproject.toml#L1-L31) · [本地插件文档](https://github.com/MemTensor/MemOS/blob/6c63b6eb8c0345c3075d00014899736b527d9073/docs/en/openclaw/local_plugin.md#L6-L18)） · [Basic Memory](https://github.com/basicmachines-co/basic-memory) · [LangMem](https://github.com/langchain-ai/langmem)
 5. 前文关联：[Codex Memory 实现解析](/blog/2026-07-21-codex-memory-implementation/)

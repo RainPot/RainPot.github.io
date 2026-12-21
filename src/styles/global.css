@@ -824,7 +824,7 @@ body.header-condensed .nav-links a:focus-visible .nav-tooltip {
 }
 
 .post-shell--article {
-  max-width: 1140px;
+  max-width: 1320px;
 }
 
 .back-link {
@@ -852,14 +852,14 @@ body.header-condensed .nav-links a:focus-visible .nav-tooltip {
 
 .post-layout {
   display: grid;
-  grid-template-columns: minmax(0, 860px) minmax(190px, 240px);
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) clamp(200px, 18vw, 250px);
+  gap: clamp(20px, 2vw, 28px);
   align-items: start;
 }
 
 .post-article {
   min-width: 0;
-  padding: clamp(24px, 5vw, 50px);
+  padding: clamp(24px, 3.6vw, 46px);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.9);
 }
@@ -1108,7 +1108,7 @@ body.header-condensed .nav-links a:focus-visible .nav-tooltip {
 
 .markdown-content .post-figure__caption {
   margin: 10px auto 0;
-  max-width: 720px;
+  max-width: min(100%, 840px);
   color: var(--muted);
   font-size: 0.85rem;
   line-height: 1.65;
@@ -1391,6 +1391,13 @@ body.lightbox-open {
 }
 
 /* ── 响应式断点 ───────────────────────────────────────────── */
+@media (min-width: 921px) {
+  /* 文章阅读页按视口比例略微加宽，首页与列表保持原有 1140px 版心 */
+  .page-shell:has(.post-shell--article) {
+    width: min(1320px, 90vw);
+  }
+}
+
 @media (max-width: 920px) {
   .page-shell {
     width: min(100% - 28px, 760px);

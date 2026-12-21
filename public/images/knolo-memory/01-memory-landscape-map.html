@@ -103,6 +103,10 @@
     color: #355470;
     line-height: 1.4;
   }
+  .card-meta code {
+    font: 700 13.5px Menlo, monospace;
+    color: #0f2b46;
+  }
   .knolo-band {
     background: #10375c;
     color: #f4f9ff;
@@ -194,7 +198,7 @@
       </div>
       <div class="card">
         <div class="card-top"><span class="card-name">Supermemory</span><span class="stars">32.3K ★</span></div>
-        <div class="card-meta">原子事实抽取；相似度 × 重要度 × 时间衰减排序</div>
+        <div class="card-meta">公开 SDK（MIT）；自托管服务端二进制闭源，内嵌图引擎与本地 embedding</div>
       </div>
       <div class="card">
         <div class="card-top"><span class="card-name">Letta (MemGPT)</span><span class="stars">25.8K ★</span></div>
@@ -225,8 +229,12 @@
         <div class="card-meta">双时态知识图谱，追踪事实有效期与历史失效边</div>
       </div>
       <div class="card">
-        <div class="card-top"><span class="card-name">MemOS</span><span class="stars">12.7K ★</span></div>
-        <div class="card-meta">类型化边 + 信任分 + 多 Cube 异步调度记忆 OS</div>
+        <div class="card-top"><span class="card-name">MemOS · 服务端</span><span class="stars">12.7K ★</span></div>
+        <div class="card-meta">Python / Apache-2.0；Neo4j + Qdrant、多 Cube 与 <code>MemScheduler</code> 异步调度</div>
+      </div>
+      <div class="card" style="background:#f0faf8;border-color:#bfe5df">
+        <div class="card-top"><span class="card-name">MemOS · 本地插件</span><span class="stars" style="color:#0f766e">MIT</span></div>
+        <div class="card-meta">Node.js + SQLite；L1–L3 / Skill 与三层检索（不含服务端调度）</div>
       </div>
     </section>
 
@@ -245,8 +253,12 @@
         <div class="card-meta">本地 Markdown 作为规范真相源，语义索引镜像 + MCP 读写</div>
       </div>
       <div class="card" style="background:#fff7ed;border-color:#f2cfa8">
+        <div class="card-top"><span class="card-name" style="color:#9a3412">选型核对提醒</span></div>
+        <div class="card-meta" style="color:#7c2d12">① 能自托管 ≠ 服务端开源（如 Supermemory）；② 同仓多形态需拆开看许可与能力（如 MemOS 服务端 vs 本地插件）。</div>
+      </div>
+      <div class="card" style="background:#fff7ed;border-color:#f2cfa8">
         <div class="card-top"><span class="card-name" style="color:#9a3412">共同盲区</span></div>
-        <div class="card-meta" style="color:#7c2d12">默认假设读写双方共享同一数据库与信任域；很少提供离线快照 Pin 与跨 Agent 确定性重放凭证</div>
+        <div class="card-meta" style="color:#7c2d12">默认假设读写双方共享同一数据库与信任域；很少提供离线快照 Pin 与跨 Agent 确定性重放凭证。</div>
       </div>
     </section>
   </div>
