@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Codex CUA vs NVIDIA NOCA：产品定位与控制面分层</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1240px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 16px/1.4 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1240px;
+    padding: 30px 36px 28px;
+    background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  .eyebrow {
+    font: 700 13.5px/1.2 Menlo, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  h1 {
+    font-size: 27px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    font-size: 15.5px;
+    color: #3f607d;
+    white-space: nowrap;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .col-card {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-top: 6px solid var(--c);
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: 0 5px 14px rgba(15, 43, 70, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .col-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid #e4eef7;
+  }
+  .col-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--c);
+  }
+  .pill {
+    font: 700 13px/1 Menlo, monospace;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--c);
+    border: 1px solid var(--bd);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 10px;
+    align-items: baseline;
+    padding: 8px 10px;
+    border-radius: 7px;
+    background: #f7fbff;
+    border: 1px solid #e4eef7;
+  }
+  .row-label {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #27496d;
+  }
+  .row-val {
+    font-size: 15px;
+    color: #173654;
+    line-height: 1.42;
+  }
+  .row-val code {
+    font: 700 13.5px Menlo, monospace;
+    background: #e7f1fb;
+    color: #0f3b6c;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .bridge-box {
+    background: #10375c;
+    color: #f3f9ff;
+    border-radius: 10px;
+    padding: 16px 22px;
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 18px;
+    align-items: center;
+  }
+  .bridge-left {
+    border-right: 1px solid rgba(190, 222, 250, 0.25);
+    padding-right: 16px;
+  }
+  .bridge-tag {
+    font: 700 12.5px/1.2 Menlo, monospace;
+    color: #7ee8e0;
+    letter-spacing: 0.06em;
+    margin-bottom: 5px;
+  }
+  .bridge-title {
+    font-size: 18.5px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .bridge-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .b-step {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(190, 222, 250, 0.24);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .b-step > code {
+    display: block;
+    font: 700 13.5px/1.3 Menlo, monospace;
+    color: #7ee8e0;
+    margin-bottom: 5px;
+  }
+  .b-step span code {
+    display: inline;
+    font: 700 13px Menlo, monospace;
+    color: #9ef3ec;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 0 4px;
+    border-radius: 3px;
+  }
+  .b-step span {
+    display: block;
+    font-size: 14px;
+    color: #e4f2ff;
+    line-height: 1.35;
+  }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">POSITIONING &amp; INTEGRATION · NVIDIA/NOCA (700c2ad)</div>
+      <h1>有了 Codex CUA，为什么还需要 NOCA？大脑与控制面的分层</h1>
+    </div>
+    <div class="subtitle">两者不是二选一，NOCA 直接托管 Codex</div>
+  </div>
+
+  <div class="compare-grid">
+    <section class="col-card" style="--c:#1565c0;--bg:#edf5ff;--bd:#c4dbf6">
+      <div class="col-head">
+        <span class="col-title">OpenAI Codex CUA</span>
+        <span class="pill">闭源桌面执行产品</span>
+      </div>
+      <div class="row">
+        <div class="row-label">核心目标</div>
+        <div class="row-val">开箱即用的桌面副驾，在本机后台操作应用与浏览器</div>
+      </div>
+      <div class="row">
+        <div class="row-label">信任假设</div>
+        <div class="row-val">主要依赖前沿闭源模型对齐 + OS 弹窗授信（录屏 / 辅助功能）</div>
+      </div>
+      <div class="row">
+        <div class="row-label">模型与数据</div>
+        <div class="row-val">深度绑定 OpenAI 闭源模型与桌面 App，流量出域、不可自托管</div>
+      </div>
+      <div class="row">
+        <div class="row-label">执行拓扑</div>
+        <div class="row-val">聚焦当前本机桌面，重点优化交互流畅度与并行任务</div>
+      </div>
+      <div class="row">
+        <div class="row-label">可扩展性</div>
+        <div class="row-val">黑盒客户端，无法拆改安全运行时或做控制面消融评测</div>
+      </div>
+    </section>
+
+    <section class="col-card" style="--c:#0f766e;--bg:#ecf9f7;--bd:#b5e2db">
+      <div class="col-head">
+        <span class="col-title">NVIDIA NOCA</span>
+        <span class="pill">Apache-2.0 开源控制面</span>
+      </div>
+      <div class="row">
+        <div class="row-label">核心目标</div>
+        <div class="row-val">把不可信推理关进笼子，用模型外确定性代码约束企业级电脑操作</div>
+      </div>
+      <div class="row">
+        <div class="row-label">信任假设</div>
+        <div class="row-val"><b>Models Propose, Code Decides</b>：默认模型可能被注入、漂移或幻觉完工</div>
+      </div>
+      <div class="row">
+        <div class="row-label">模型与数据</div>
+        <div class="row-val">模型无关，支持本地开源模型与 Planner / Executor 角色拆模型路由</div>
+      </div>
+      <div class="row">
+        <div class="row-label">执行拓扑</div>
+        <div class="row-val">控制机 / 沙箱 / 目标机三域分离，经 HTTPS 驱动远程 VM 或物理机集群</div>
+      </div>
+      <div class="row">
+        <div class="row-label">可扩展性</div>
+        <div class="row-val">Go + Python 全栈可审计，提供 OpenShell 沙箱与 <code>tasks.sqlite3</code> 共享契约</div>
+      </div>
+    </section>
+  </div>
+
+  <section class="bridge-box">
+    <div class="bridge-left">
+      <div class="bridge-tag">源码实证 · 3p_agents/codex/</div>
+      <div class="bridge-title">Codex 本身已成为 NOCA 托管的第三方执行器</div>
+    </div>
+    <div class="bridge-steps">
+      <div class="b-step">
+        <code>noca sandbox create --codex</code>
+        <span>把 Codex 0.162.1 装入 OpenShell，共享原生 <code>Store</code> 与 SQLite 契约</span>
+      </div>
+      <div class="b-step">
+        <code>api_key = "dummy"</code>
+        <span>真实密钥留在宿主机 <code>:8090</code> 路由器，沙箱经内网代理转发 Responses API</span>
+      </div>
+      <div class="b-step">
+        <code>:8000 / :8001 / :8002</code>
+        <span>Codex 工具子进程经 TLS + Bearer Token 调目标机控制器，写操作受控且记审计</span>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

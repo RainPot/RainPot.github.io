@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>NOCA 三域物理隔离与权限边界架构图</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1240px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 16px/1.4 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1240px;
+    padding: 30px 36px 26px;
+    background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 20px;
+    margin-bottom: 18px;
+  }
+  .eyebrow {
+    font: 700 13.5px/1.2 Menlo, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  h1 {
+    font-size: 27px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    font-size: 15.5px;
+    color: #3f607d;
+    white-space: nowrap;
+  }
+  .domains {
+    display: grid;
+    grid-template-columns: 1fr 48px 1.05fr 48px 1fr;
+    align-items: stretch;
+  }
+  .domain {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-left: 6px solid var(--c);
+    border-radius: 10px;
+    padding: 15px 16px;
+    box-shadow: 0 4px 12px rgba(15, 43, 70, 0.045);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .dom-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid #e6eff8;
+  }
+  .dom-title {
+    font-size: 18.5px;
+    font-weight: 700;
+    color: var(--c);
+  }
+  .dom-badge {
+    font: 700 12.5px/1 Menlo, monospace;
+    color: #466580;
+    background: #eef5fc;
+    padding: 4px 7px;
+    border-radius: 4px;
+  }
+  .box {
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .box-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f2b46;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .box-title code {
+    font: 700 13px Menlo, monospace;
+    color: var(--c);
+  }
+  .box p {
+    font-size: 14px;
+    color: #31506b;
+    line-height: 1.38;
+  }
+  .box p code {
+    font: 700 12.8px Menlo, monospace;
+    color: #163a5f;
+  }
+  .trust-strip {
+    margin-top: auto;
+    border-radius: 7px;
+    padding: 8px 11px;
+    font-size: 13.8px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .trust-safe { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+  .trust-warn { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; }
+  .trust-lock { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+  .conn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .conn-label {
+    writing-mode: vertical-rl;
+    font: 700 12.5px/1.2 Menlo, monospace;
+    color: #35587a;
+    letter-spacing: 0.04em;
+    background: #e4f0fb;
+    border: 1px solid #bfd7ef;
+    border-radius: 6px;
+    padding: 8px 4px;
+  }
+  .footer-bar {
+    margin-top: 16px;
+    background: #10375c;
+    color: #eaf4ff;
+    border-radius: 8px;
+    padding: 11px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    font-size: 14.5px;
+  }
+  .footer-bar code {
+    font: 700 13.5px Menlo, monospace;
+    color: #7ee8e0;
+  }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">SEPARATION OF AUTHORITY · HOST / SANDBOX / TARGET</div>
+      <h1>NOCA 三域物理隔离架构：密钥不进沙箱，动作必须过网关</h1>
+    </div>
+    <div class="subtitle">Go CLI + OpenShell + Python Controllers</div>
+  </div>
+
+  <div class="domains">
+    <section class="domain" style="--c:#1565c0;--bg:#f2f8ff;--bd:#cfe2f7">
+      <div class="dom-head">
+        <span class="dom-title">1. Operator Host</span>
+        <span class="dom-badge">宿主机 · 高信任域</span>
+      </div>
+      <div class="box">
+        <div class="box-title">Go CLI &amp; TUI <code>cmd/</code></div>
+        <p>管理沙箱生命周期、任务下发、人工审批答复与目标机配对。</p>
+      </div>
+      <div class="box">
+        <div class="box-title">Inference Router <code>:8090</code></div>
+        <p>接收 <code>/v1/chat/completions</code> 与 <code>/v1/responses</code>，注入真实模型 API Key 并做协议转换。</p>
+      </div>
+      <div class="box">
+        <div class="box-title">Input Guardrails <code>guardrails.go</code></div>
+        <p>在文本发往上游模型前做输入风控（注：源码明确标注不含输出/工具结果护栏）。</p>
+      </div>
+      <div class="trust-strip trust-safe">持有：上游 API Key、私钥与策略配置</div>
+    </section>
+
+    <div class="conn">
+      <svg width="36" height="26" viewBox="0 0 36 26"><path d="M4 13 H28 M21 6 L29 13 L21 20" stroke="#1565c0" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="conn-label">HTTP :8090 无密钥推理</div>
+      <svg width="36" height="26" viewBox="0 0 36 26"><path d="M32 13 H8 M15 6 L7 13 L15 20" stroke="#1565c0" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <section class="domain" style="--c:#4338ca;--bg:#f4f4ff;--bd:#d3d4f8">
+      <div class="dom-head">
+        <span class="dom-title">2. Agent Sandbox</span>
+        <span class="dom-badge">OpenShell · 受限推理域</span>
+      </div>
+      <div class="box">
+        <div class="box-title">原生编排器 <code>noca_agent/</code></div>
+        <p><b>Planner</b> 拆步、<b>Executor</b> 调工具、<b>Assessor</b> 按证据验真，支持按角色配不同模型。</p>
+      </div>
+      <div class="box">
+        <div class="box-title">第三方托管 <code>3p_agents/codex</code></div>
+        <p>可替换为 Codex 0.162.1，共用同一份 <code>tasks.sqlite3</code> 与事件协议。</p>
+      </div>
+      <div class="box">
+        <div class="box-title">SQLite 状态权威 <code>store.py</code></div>
+        <p>记录任务、步骤、审批请求、WAL 事务与脱敏审计日志；支持暂停、注入与恢复。</p>
+      </div>
+      <div class="trust-strip trust-warn">无模型密钥 · 无宿主机权限 · 假设可被注入</div>
+    </section>
+
+    <div class="conn">
+      <svg width="36" height="26" viewBox="0 0 36 26"><path d="M4 13 H28 M21 6 L29 13 L21 20" stroke="#0f766e" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="conn-label">TLS + Bearer Token</div>
+      <svg width="36" height="26" viewBox="0 0 36 26"><path d="M32 13 H8 M15 6 L7 13 L15 20" stroke="#0f766e" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <section class="domain" style="--c:#0f766e;--bg:#f0faf8;--bd:#bfe5df">
+      <div class="dom-head">
+        <span class="dom-title">3. Target Machine</span>
+        <span class="dom-badge">VM / 物理机 · 执行域</span>
+      </div>
+      <div class="box">
+        <div class="box-title">Computer Controller <code>:8000</code></div>
+        <p>截屏 + OS 无障碍树（UIA/AX/AT-SPI）+ 观测绑定键鼠事务执行。</p>
+      </div>
+      <div class="box">
+        <div class="box-title">Browser Controller <code>:8001</code></div>
+        <p>封装 CDP 与 <code>browser-use</code>，负责页面导航、DOM 索引交互与下载追踪。</p>
+      </div>
+      <div class="box">
+        <div class="box-title">Terminal Controller <code>:8002</code></div>
+        <p>持久 Shell（Bash / PowerShell）、文件读写与异步长命令状态查询。</p>
+      </div>
+      <div class="trust-strip trust-lock">仅接受证书校验 + 令牌鉴权的 HTTPS 请求</div>
+    </section>
+  </div>
+
+  <div class="footer-bar">
+    <span><b>核心安全边界：</b>即使网页或桌面注入劫持沙箱内 Agent，沙箱只有占位符 <code>api_key="dummy"</code>，拿不到上游密钥，也无法绕过控制器渗透宿主机。</span>
+  </div>
+</main>
+</body>
+</html>

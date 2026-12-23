@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Observation-Bound Actions 源码执行链路与动态页面判定矩阵</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1240px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 16px/1.4 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1240px;
+    padding: 30px 36px 26px;
+    background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 20px;
+    margin-bottom: 18px;
+  }
+  .eyebrow {
+    font: 700 13.5px/1.2 Menlo, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  h1 {
+    font-size: 26.5px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    font-size: 15px;
+    color: #3f607d;
+    white-space: nowrap;
+  }
+  .pipeline {
+    display: grid;
+    grid-template-columns: 230px 30px 275px 30px 1fr;
+    align-items: stretch;
+    margin-bottom: 18px;
+  }
+  .stage {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-top: 5px solid var(--c);
+    border-radius: 10px;
+    padding: 13px 14px;
+    box-shadow: 0 4px 10px rgba(15, 43, 70, 0.04);
+  }
+  .st-kicker {
+    font: 700 12.5px/1 Menlo, monospace;
+    color: var(--c);
+    margin-bottom: 4px;
+  }
+  .st-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .st-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    color: #264664;
+  }
+  .st-list code {
+    font: 700 12.5px Menlo, monospace;
+    background: #edf4fb;
+    color: #0f3b6c;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .arrow-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lanes {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+  }
+  .lane {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-left: 6px solid var(--c);
+    border-radius: 9px;
+    padding: 11px 14px;
+  }
+  .lane-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .lane-title { font-size: 16px; font-weight: 700; color: var(--c); }
+  .lane-file { font: 700 12.5px Menlo, monospace; color: #4c6c89; }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .tag {
+    font: 700 12.5px/1.1 Menlo, monospace;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--c);
+    border: 1px solid var(--bd);
+  }
+  .lane-desc { font-size: 13.8px; color: #31506b; line-height: 1.35; }
+  .matrix-head {
+    font-size: 16.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #0f2b46;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .matrix-head span { font-size: 14px; font-weight: 500; color: #486784; }
+  .matrix {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .case {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-radius: 9px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .case-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .case-title { font-size: 15.5px; font-weight: 700; }
+  .badge {
+    font: 700 12px/1 Menlo, monospace;
+    padding: 4px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .b-pass { background: #dcfce7; color: #166534; }
+  .b-block { background: #fee2e2; color: #991b1b; }
+  .b-blind { background: #ffedd5; color: #9a3412; }
+  .b-none { background: #e2e8f0; color: #334155; }
+  .case p { font-size: 13.8px; color: #31506b; line-height: 1.38; }
+  .case code {
+    font: 700 12.2px Menlo, monospace;
+    background: #f0f5fa;
+    color: #163a5f;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">OBSERVATION-BOUND ACTIONS · COMPUTER CONTROLLER (:8000)</div>
+      <h1>乐观锁真正在查什么？为什么播视频不会死循环，盲区又在哪？</h1>
+    </div>
+    <div class="subtitle">不比像素 diff · 只查窗口几何 / Z-order / 元素句柄</div>
+  </div>
+
+  <div class="pipeline">
+    <section class="stage" style="--c:#1565c0">
+      <div class="st-kicker">STEP 1 · CAPTURE</div>
+      <div class="st-title">生成不可变观测</div>
+      <ul class="st-list">
+        <li>分配 <code>state_id</code> + 30s TTL</li>
+        <li>绑定 <code>root_generation</code></li>
+        <li>记录当前 <code>resource_epoch</code></li>
+        <li>视觉图算 <code>sha256</code> 仅作传输校验，<b>不参与画面 diff</b></li>
+      </ul>
+    </section>
+
+    <div class="arrow-col">
+      <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 12 H19 M13 6 L20 12 L13 18" stroke="#486a8a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <section class="stage" style="--c:#4338ca">
+      <div class="st-kicker">STEP 2 · RECONCILER</div>
+      <div class="st-title">事务准入对账</div>
+      <ul class="st-list">
+        <li>查 <code>state_id</code> 未过期、归属匹配</li>
+        <li>查窗口 <code>root_generation</code> 未重建</li>
+        <li>查 <code>current_epoch == state.epoch</code>（仅因自身写动作递增）</li>
+        <li>全部通过才编译执行计划</li>
+      </ul>
+    </section>
+
+    <div class="arrow-col">
+      <svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 12 H19 M13 6 L20 12 L13 18" stroke="#486a8a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div class="lanes">
+      <section class="lane" style="--c:#0f766e;--bg:#edf9f7;--bd:#b5e2db">
+        <div class="lane-head">
+          <span class="lane-title">Visual 车道：OS 窗口级 Preflight</span>
+          <span class="lane-file">visual_preflight.py</span>
+        </div>
+        <div class="tags">
+          <span class="tag">ROOT_EXISTS/VISIBLE</span>
+          <span class="tag">BOUNDS (±2px)</span>
+          <span class="tag">HIT_TEST</span>
+          <span class="tag">NOT_OCCLUDED</span>
+          <span class="tag">FOCUS_OWNER</span>
+        </div>
+        <div class="lane-desc">实时查 OS 窗口外框与 Z-order 命中窗口（注：绑定整屏 <code>DESKTOP</code> 时 <code>occluded=False</code>）。</div>
+      </section>
+
+      <section class="lane" style="--c:#1565c0;--bg:#edf5ff;--bd:#c4dbf6">
+        <div class="lane-head">
+          <span class="lane-title">Semantic 车道：单元素精确解析</span>
+          <span class="lane-file">semantic.py</span>
+        </div>
+        <div class="tags">
+          <span class="tag">allow_safe_reresolution=False</span>
+          <span class="tag">result.element == locator</span>
+          <span class="tag">advertised_actions</span>
+        </div>
+        <div class="lane-desc">只验证目标控件句柄本身是否仍在且支持该动作；周围画面动态刷新不影响放行。</div>
+      </section>
+    </div>
+  </div>
+
+  <div class="matrix-head">
+    <span>四种高频动态界面下的源码实测行为</span>
+    <span>结论按实际执行通道区分</span>
+  </div>
+  <div class="matrix">
+    <div class="case">
+      <div class="case-top">
+        <span class="case-title">① 播视频 / 动画 / 倒计时</span>
+        <span class="badge b-pass">正常放行</span>
+      </div>
+      <p>窗口未移动、未被遮挡、目标句柄未销毁。两条车道都不会因像素帧变化拒绝点击，<b>不会死循环截屏</b>。</p>
+    </div>
+
+    <div class="case">
+      <div class="case-top">
+        <span class="case-title">② 突弹系统窗 / 抢焦点</span>
+        <span class="badge b-block">精准拦截</span>
+      </div>
+      <p>OS 级弹窗覆盖坐标或抢走焦点，触发 <code>VISUAL_TARGET_OCCLUDED</code> 或 <code>FOCUS_PRECONDITION_FAILED</code>。</p>
+    </div>
+
+    <div class="case">
+      <div class="case-top">
+        <span class="case-title">③ 同窗模态框 / 位移</span>
+        <span class="badge b-blind">Visual 盲区</span>
+      </div>
+      <p>OS 窗口外框和 Z-order 都没变，<b>Visual 坐标点击会直接放行点偏</b>；需改走 Semantic 句柄校验。</p>
+    </div>
+
+    <div class="case">
+      <div class="case-top">
+        <span class="case-title">④ Browser 通道 (:8001)</span>
+        <span class="badge b-none">无 OCC 锁</span>
+      </div>
+      <p>底层包的是 <code>browser-use</code> 的 <code>get_dom_element_by_index</code>，目前没有 <code>state_id</code> 乐观锁校验。</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>
