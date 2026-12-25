@@ -42,9 +42,9 @@ readingTime: 18
 
 先看论文第 3 节给出的那组对照实验。作者固定了 **55 个 OSWorld 桌面任务**，并把所有外围变量锁死：同一推理参数、原生工具调用（Native tool calls）、1 张 1920×1080 截图、Recent-1 历史、50 轮决策预算、不带错误反馈的最多 3 次重试。唯一改动的是**动作接口**——把单工具、归一化 `[0, 999]` 坐标的 **Unified-schema API**，换成 13 个独立函数、像素整数坐标的 **Primitive API**。
 
-![Harness Tax 核心现象与单任务复盘：在 55 个固定 OSWorld 任务上，只切换动作接口就使 Qwen3.8 Flash Next 跌掉 52.74 分而 Kimi K3 反向变化超 50 分导致排名反转，下方展示 Impress 插入 Baseball.mp3 音频任务中模型因坐标数组习惯连续 3 次被拒判 0 分的现场](/images/harness-tax-gui-agents/01-harness-tax-ranking-reversal.png)
+![论文原图 Fig. 2：固定 Qwen3.8 Flash Next 与 55 个 OSWorld 任务，仅将动作接口从 unified-schema API 切到 primitive API 后均分从 81.64 跌至 28.90（Harness Tax 52.74 分），以及 Impress 插入 Baseball.mp3 音频任务中首轮因坐标数组格式连续 3 次被拒判 0 分的完整现场](/images/harness-tax-gui-agents/paper-fig2-harness-tax-case.png)
 
-*图 1：Harness Tax 的两个层面——上方为 55 个固定任务上的分数剧烈偏移与排名反转，下方为单个 Impress 任务死在接口参数类型校验上的完整轨迹（数据源自论文 Sec. 1、Sec. 3 与 Fig. 2）。*
+*图 1（论文 Fig. 2 原图）：(a) 55 个固定任务上的分数跌幅与异常终止分布；(b) 同一个 Impress 插入 `Baseball.mp3` 任务在两种动作接口下的执行轨迹对照。*
 
 这组对照里有两个细节特别扎眼：
 
@@ -61,9 +61,9 @@ readingTime: 18
 
 为了不再凭零散个案猜原因，作者设计了 **Harness²**，把桌面 GUI Agent 的外围封装拆成 **2 大类、5 个可独立组合的组件**，模型、任务和 OSWorld 终态评估器保持不动，所有配置共享同一套交互回环。
 
-![Harness² 126 套可组合评测空间与 HI 指标：左上方 3×3 交互格式与 7×2 观测历史正交组合成 126 套配置，中部为 50 轮决策预算的共享执行回环，下方给出 HI 均方根缺口公式与“均值相同但方差拉低 HI”的直观对照](/images/harness-tax-gui-agents/02-harness2-126-config-space-and-hi.png)
+![论文原图 Fig. 3：Harness² 评测框架总览，包含 (a) 3×3×7×2 = 126 套可组合 Harness 配置空间，(b) 固定模型与任务的共享执行回环，以及 (c) 从单任务 126 套配置得分聚合到 Harness Index（HI）的计算流程](/images/harness-tax-gui-agents/paper-fig3-harness2-framework.png)
 
-*图 2：Harness² 的 5 维正交配置矩阵（`3 × 3 × 7 × 2 = 126`）、共享执行链路与 Harness Index（HI）聚合方式（依据论文 Sec. 4 与 App. B 整理）。*
+*图 2（论文 Fig. 3 原图）：Harness² 的三层结构——(a) 5 维正交配置矩阵；(b) 共享桌面执行回环与适配器注入点；(c) 先按任务聚合跨配置得分、再跨任务等权平均得到 HI。*
 
 ### 2.1 五个正交维度到底怎么拆
 
@@ -135,9 +135,9 @@ $$\mathrm{HI}_m = \frac{1}{P}\sum_{p=1}^{P}\mathrm{HI}_{m,p}$$
 
 主实验覆盖 8 款模型（6 款开源权重 + 2 款闭源）：`GLM 5.3 Flash`、`DeepSeek v4.1 Flash`、`Kimi K3`、`Kimi K2.6`、`Qwen3.8 Flash Next`、`Qwen3.5 397B`（FP8），以及 `GPT 6 Astra`、`Claude Fable 5`。每款模型都开到接口允许的最高推理档位（除 Qwen3.5 397B 为 `high` 外，其余均为 `xhigh`），单次输出上限 16,384 token，开源模型温度固定 `0.6`，闭源使用服务端默认温度。
 
-![8 款模型跨 126 套 Harness 实测分布与主敏感轴：展示闭源与开源模型在 0-100 分轴上的 Worst-Best 全跨度、P10-P90 区间、Mean 均值、Best 峰值、HI 稳健度与 SDcfg，并标出各自最敏感的 Harness 维度](/images/harness-tax-gui-agents/03-model-robustness-and-component-sensitivity.png)
+![论文原图 Fig. 4：8 款模型在 126 套 Harness 配置上的单配置任务均分分布，每个圆点代表一套配置，颜色区分 primitive API、unified-schema API 与 code-as-action 三种动作接口，黑条为四分位距 IQR，白竖线为中位数](/images/harness-tax-gui-agents/paper-fig4-config-distribution.png)
 
-*图 3：8 款模型跨 126 套 Harness 的成绩分布与主敏感维度（依据论文 Tab. 1、Fig. 4 与 Fig. 5a 精确绘制）。*
+*图 3（论文 Fig. 4 原图）：8 款模型跨 126 套 Harness 的完整得分分布。按颜色可以直接看出各模型在三种动作接口上的明显分层（虚线分隔开源权重与闭源模型）。*
 
 为了方便核对，先把论文 Table 1 的完整数字列出来：
 
@@ -164,7 +164,13 @@ $$\mathrm{HI}_m = \frac{1}{P}\sum_{p=1}^{P}\mathrm{HI}_{m,p}$$
 
 论文在 Sec. 5.3 做了一组干净的单因素控制对比：固定其余组件不变，只改一个维度，计算配对配置得分差的绝对值均值（Fig. 5a 雷达图）。结果有 6 款模型的最大敏感维度都是 **Action Interface（动作接口）**，只有 **GPT 6 Astra** 和 **DeepSeek v4.1 Flash** 的最大敏感轴转到了 **Text History（文本历史）**——因为这两款模型对动作接口的波动相对没那么剧烈。
 
-各家模型对三种动作接口的偏好几乎裂成了两个阵营（结合论文 Fig. 1 与 Fig. 4）：
+各家模型对三种动作接口、输出协议、文本历史与截图预算的偏好差距，在论文 Fig. 1 的四宫格对照里一目了然（蓝柱为最弱设置均值，红色斜线部分为最强与最弱设置之间的 Best–worst gap）：
+
+![论文原图 Fig. 1：四宫格展示 8 款模型在 Action interface、Output protocol、Text history 与 Image budget 四个维度上的最强与最弱设置均值及落差（红斜线）](/images/harness-tax-gui-agents/paper-fig1-component-score-gaps.png)
+
+*图 4（论文 Fig. 1 原图）：四个 Harness 组件各自引起的模型专属分数落差（按控制变量后的配对组均值绘制，空心圆/方/三角分别标记不同选项）。*
+
+结合图 3 和图 4，动作接口的偏好几乎裂成了两个阵营：
 - **明显偏 Unified-schema API**：Qwen3.8 Flash Next、Qwen3.5 397B、Kimi K2.6。其中 Qwen3.5 397B 几乎是“单接口特化”，离开 Unified-schema 后在 Primitive 和 Code-as-action 上直接坍塌到个位数。
 - **明显偏 Primitive API / Code-as-action**：Claude Fable 5、GLM 5.3 Flash、Kimi K3。这三款模型切到 Unified-schema API 时都有 30–40 分级别的大滑坡。
 - **最耐人寻味的是代际翻向**：Kimi K2.6 明显更适应 Unified-schema API，到了下一代 Kimi K3，偏好却彻底翻向 Primitive API 和 Code-as-action。这说明哪怕你一直用同一家厂商的模型，**升级模型版本时如果不重新校准 Harness 接口，照样可能触发大面积回退。**
@@ -215,7 +221,11 @@ $$\mathrm{HI}_m = \frac{1}{P}\sum_{p=1}^{P}\mathrm{HI}_{m,p}$$
 
 在保留完整文本历史的前提下，把截图预算从 5 张加到 10 张，8 款模型的均分变化落在 `-0.94` 到 `+1.88` 分之间，看起来几乎没收益。但作者深挖了一下 DeepSeek v4.1 Flash：虽然净均值差只有 `+0.01` 分，18 组配对的**平均绝对差却高达 `5.62` 分**——不是没影响，而是有些任务变好、有些任务被多出来的旧图干扰变差，正负抵消了。
 
-紧接着，作者在 Qwen3.8 Flash Next 上做了一组非常漂亮的细粒度实验（固定 Unified-schema + Python blocks + Full 文本历史 + 1280×720，每个条件在 55 个任务上重复跑 3 次）：
+紧接着，作者在 Qwen3.8 Flash Next 上做了一组细粒度实验（固定 Unified-schema + Python blocks + Full 文本历史 + 1280×720，每个条件在 55 个任务上重复跑 3 次），连同各模型在 5 个维度上的敏感度雷达图一起汇总在论文 Fig. 5 中：
+
+![论文原图 Fig. 5：(a) 8 款模型在动作接口 I、输出协议 P、文本历史 H、截图预算 B、输入分辨率 R 五个维度上的敏感度雷达图（实心点标出最敏感维度，虚线为 8 模型均值）；(b) Qwen3.8 Flash Next 在 1 到 10 张截图预算下的 3 次重复均值与标准差曲线](/images/harness-tax-gui-agents/paper-fig5-sensitivity-and-image-budget.png)
+
+*图 5（论文 Fig. 5 原图）：(a) 各模型五维组件敏感度雷达图（每圈 10 pp，6 款模型圆点落在 I 轴，仅 GPT 6 Astra 与 DeepSeek v4.1 落在 H 轴）；(b) Qwen3.8 Flash Next 截图数量扫描，3 张达到峰值 `84.9`，4/5/10 张回落并横盘。*
 
 - **数量扫描（1 / 2 / 3 / 4 / 5 / 10 张）**：得分并非单调上升——1 张 `76.85` → 2 张 `82.0` → **3 张冲到 `84.92`**，但继续加到 4、5、10 张后反而回落并横盘在 `82.47–82.64`。
 - **历史截图采样位置对比（同样只传 5 张图）**：
@@ -234,10 +244,6 @@ $$\mathrm{HI}_m = \frac{1}{P}\sum_{p=1}^{P}\mathrm{HI}_{m,p}$$
 
 搞清楚“掉分有多狠”之后，论文第 5.4 和 5.5 节回答了最关键的两个问题：**具体是怎么死掉的？工程上和训练上分别能救回来多少？**
 
-![失灵机制与两条缓解路径对比：上方区分动作接口层格式报错与执行期耗尽 50 轮预算两类失灵；下方左侧展示推理时验证反馈 98.70% 纠回率与 37.93% 仍得 0 分的边界，右侧展示 10% 跨配置 SFT 在 Qwen3.8 27B 上全组件普涨的数据](/images/harness-tax-gui-agents/04-failure-mitigation-feedback-and-sft.png)
-
-*图 4：GUI Agent 的两类典型失灵机制，以及推理时验证反馈与后训练跨配置 SFT 两条缓解路径的收益和边界（依据论文 Sec. 5.4、Sec. 5.5、App. A.2 与 App. A.4 绘制）。*
-
 ### 5.1 两类失灵：卡在门口，还是迷路在半道
 
 1. **接口层格式报错（根本没开始做）**：**Kimi K3** 有 `34.38%` 的 episode 死于连续 3 次格式校验失败，其中**超过一半就死在第 1 轮决策**；**Qwen3.5 397B** 在 Primitive API 下更是有 **`82.75%`** 的 episode 以格式失败告终（对比 Unified-schema 下的 `18.55%`）。
@@ -248,6 +254,10 @@ $$\mathrm{HI}_m = \frac{1}{P}\sum_{p=1}^{P}\mathrm{HI}_{m,p}$$
 很多一线工程师看到前面 `Baseball.mp3` 的失败案例，第一反应一定是：“你主评测不把 Schema 报错返给模型，真实生产系统哪有这么干的？”
 
 作者专门在 Qwen3.8 Flash Next 的全部 55 任务 × 126 配置上补做了**带验证反馈的对照**：当响应不合法时，不执行任何动作，而是把被拒输出和具体报错消息附在下一轮重试请求里（依然最多 3 次；**一旦该轮拿到合法调用，这条纠错反馈立刻从后续历史里删掉**，避免污染上下文）。
+
+![论文原图 Fig. 6：在同一个 Impress 插入 Baseball.mp3 任务上开启验证反馈后，Qwen3.8 Flash Next 在第 1 步首错后收到 missing field: y; x and y must be integers 提示，第 2 次尝试即发出合法 click 并最终 41 步完成拿满分 100](/images/harness-tax-gui-agents/paper-fig6-validation-feedback-recovery.png)
+
+*图 6（论文 Fig. 6 原图）：与图 1b 同一个音频插入任务，仅在重试请求中注入校验器的缺字段/类型错误提示，模型立刻纠偏并在第 41 步完成任务拿到 100 分。*
 
 结果非常干脆：
 - **纠格式极其有效**：在首轮输出不合法的所有决策里，**`98.70%` 都能在 3 次尝试内改对**。回到 `Baseball.mp3` 任务（Primitive API），模型第 1 次写错成 `click({"x": [778, 171]})`，收到 `missing field: y; x and y must be integers` 后，第 2 次立刻改成 `click({"x": 995, "y": 124})` 通过校验，最终跑完 41 步拿到 **100 分**。
@@ -283,6 +293,12 @@ $$\mathrm{HI}_m = \frac{1}{P}\sum_{p=1}^{P}\mathrm{HI}_{m,p}$$
 | 输入分辨率 | 1920×1080 | 54.39 | 59.28 | +4.89 |
 
 这张表里有两条信息特别实在：第一，**只用 10% 的跨 Harness 样本就拉动了全部组件维度普涨**，且原本最瘸腿的 Primitive API（`+7.20`）和 Native tool calls（`+9.50`）涨得最猛，说明跨 Harness SFT 的数据效率相当高；第二，**`Operation briefs` 几乎没涨（`+0.46`）**——信息已经被硬删干净的历史压缩，靠微调模型也是无米之炊。
+
+论文没有为第 5.4–5.5 节的失灵统计和 SFT 分维度收益单独画汇总图，下面用一张总览图把两类失灵机制和两条缓解路径的关键数字收在一块：
+
+![失灵机制与两条缓解路径汇总图：上方对比接口层格式报错与执行期耗尽 50 轮预算两类失灵，下方对照推理时验证反馈与 10% 跨配置 SFT 的实测增益及天花板](/images/harness-tax-gui-agents/04-failure-mitigation-feedback-and-sft.png)
+
+*图 7：两类失灵机制与“验证反馈（推理时） vs 10% 跨配置 SFT（训练时）”的收益和边界汇总（数据源自论文 Sec. 5.4、Sec. 5.5、App. A.2 与 App. A.4）。*
 
 ---
 
