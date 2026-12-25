@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Harness² 126 种可组合评测空间与 HI 指标</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1240px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 16px/1.45 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1240px;
+    padding: 32px 38px 30px;
+    background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #eaf4f6 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+  .eyebrow {
+    font: 700 13.5px/1.2 Menlo, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 27px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: #0b2542;
+  }
+  .subtitle {
+    font-size: 15px;
+    color: #3f607d;
+    white-space: nowrap;
+  }
+
+  .space-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 228px;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .panel {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-top: 5px solid var(--c);
+    border-radius: 11px;
+    padding: 16px 18px;
+    box-shadow: 0 5px 15px rgba(15, 43, 70, 0.05);
+  }
+  .panel-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid #e6eff8;
+  }
+  .panel-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c);
+  }
+  .badge {
+    font: 700 13px/1 Menlo, monospace;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--c);
+    border: 1px solid var(--bd);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .sub-group {
+    margin-bottom: 12px;
+  }
+  .sub-group:last-child { margin-bottom: 0; }
+  .sub-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #3a5978;
+    margin-bottom: 6px;
+  }
+  .opt-list {
+    display: grid;
+    gap: 6px;
+  }
+  .opt-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 7px 10px;
+    background: #f7fbff;
+    border: 1px solid #e1ecf7;
+    border-radius: 7px;
+    font-size: 14px;
+  }
+  .opt-item b { color: #0f2b46; white-space: nowrap; }
+  .opt-item span { color: #476582; font-size: 13.5px; text-align: right; }
+
+  .total-card {
+    background: #103558;
+    color: #f3f9ff;
+    border-radius: 11px;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .total-eyebrow {
+    font: 700 12.5px/1.2 Menlo, monospace;
+    color: #7ee8e0;
+    letter-spacing: 0.06em;
+  }
+  .total-big {
+    font: 700 48px/1.05 Menlo, monospace;
+    color: #ffffff;
+    margin: 8px 0 4px;
+  }
+  .total-eq {
+    font: 700 15px/1.3 Menlo, monospace;
+    color: #9ef3ec;
+    margin-bottom: 12px;
+  }
+  .total-notes {
+    border-top: 1px solid rgba(190, 222, 250, 0.25);
+    padding-top: 11px;
+    font-size: 13.5px;
+    color: #d6e9fb;
+    line-height: 1.5;
+  }
+
+  /* Loop bar */
+  .loop-panel {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-radius: 11px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+  }
+  .loop-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #0f2b46;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .loop-title span {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #4a6b8c;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr 24px 1fr 24px 1fr 24px 1fr 24px 1fr;
+    align-items: center;
+  }
+  .step {
+    background: #f5faff;
+    border: 1px solid #cde0f3;
+    border-radius: 8px;
+    padding: 10px 11px;
+    min-height: 82px;
+  }
+  .step-num {
+    font: 700 12px/1 Menlo, monospace;
+    color: #1565c0;
+    margin-bottom: 4px;
+  }
+  .step-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0f2b46;
+    margin-bottom: 3px;
+  }
+  .step-desc {
+    font-size: 13px;
+    color: #476582;
+    line-height: 1.35;
+  }
+  .arrow {
+    text-align: center;
+    font: 700 18px/1 Menlo, monospace;
+    color: #1565c0;
+  }
+
+  /* HI bottom */
+  .hi-grid {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 16px;
+  }
+  .hi-card {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-left: 5px solid #0f766e;
+    border-radius: 11px;
+    padding: 16px 20px;
+  }
+  .hi-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f2b46;
+    margin-bottom: 8px;
+  }
+  .formula-box {
+    font: 700 14px/1.5 Menlo, monospace;
+    background: #f2f8fc;
+    border: 1px solid #d2e4f4;
+    border-radius: 8px;
+    padding: 10px 13px;
+    color: #0d4b94;
+    margin-bottom: 10px;
+    white-space: nowrap;
+  }
+  .hi-explain {
+    font-size: 14px;
+    color: #2f4e6d;
+    line-height: 1.48;
+  }
+  .ex-card {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-left: 5px solid #b45309;
+    border-radius: 11px;
+    padding: 16px 20px;
+  }
+  .ex-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: #f7fbff;
+    border: 1px solid #e1ecf7;
+    margin-top: 8px;
+  }
+  .ex-row b { font-size: 14.5px; color: #0f2b46; display: block; margin-bottom: 2px; }
+  .ex-row span { font-size: 13.5px; color: #4a6b8c; }
+  .ex-score {
+    font: 700 17px/1 Menlo, monospace;
+    padding: 7px 11px;
+    border-radius: 8px;
+  }
+  .ex-score.good { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  .ex-score.bad { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">FRAMEWORK ARCHITECTURE · HARNESS² &amp; HARNESS INDEX</div>
+      <h1>Harness² 评测矩阵：5 维正交出 126 套配置，用 HI 衡量均值与方差</h1>
+    </div>
+    <div class="subtitle">任务与模型冻结，所有配置共享同一桌面回环</div>
+  </div>
+
+  <div class="space-grid">
+    <section class="panel" style="--c:#1565c0;--bg:#edf5ff;--bd:#c4dbf6">
+      <div class="panel-top">
+        <span class="panel-title">一、交互格式（Interaction Format）</span>
+        <span class="badge">3 × 3 = 9</span>
+      </div>
+      <div class="sub-group">
+        <div class="sub-label">动作接口（Action Interface · 3 选 1）</div>
+        <div class="opt-list">
+          <div class="opt-item"><b>Unified-schema API</b><span>单工具 computer_use，[0, 999] 网格</span></div>
+          <div class="opt-item"><b>Primitive API</b><span>13 个独立函数，屏幕像素整数坐标 (x, y)</span></div>
+          <div class="opt-item"><b>Code-as-action</b><span>PyAutoGUI 程序 + 4 个辅助工具，支持循环</span></div>
+        </div>
+      </div>
+      <div class="sub-group">
+        <div class="sub-label">输出协议（Output Protocol · 3 选 1）</div>
+        <div class="opt-list">
+          <div class="opt-item"><b>Native API calls</b><span>模型原生 function calling 工具字段</span></div>
+          <div class="opt-item"><b>Python blocks</b><span>```python 仅做字面量解析，不执行代码</span></div>
+          <div class="opt-item"><b>JSON blocks</b><span>```json 对象/数组，action_type + parameters</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" style="--c:#0f766e;--bg:#ecf9f7;--bd:#b5e2db">
+      <div class="panel-top">
+        <span class="panel-title">二、观测与历史（Obs–History）</span>
+        <span class="badge">7 × 2 = 14</span>
+      </div>
+      <div class="sub-group">
+        <div class="sub-label">文本历史 × 截图预算（7 组有效组合）</div>
+        <div class="opt-list">
+          <div class="opt-item"><b>Full turns（全量）</b><span>支持 1 / 5 / 10 张截图（3 组）</span></div>
+          <div class="opt-item"><b>Recent-K + 早期简述</b><span>K 等于截图数：1 / 5 / 10（3 组）</span></div>
+          <div class="opt-item"><b>Operation briefs only</b><span>仅操作简述，配 1 张当前截图（1 组）</span></div>
+        </div>
+      </div>
+      <div class="sub-group">
+        <div class="sub-label">输入分辨率（Input Resolution · 2 选 1）</div>
+        <div class="opt-list">
+          <div class="opt-item"><b>1920 × 1080</b><span>原生桌面尺寸，1:1 映射</span></div>
+          <div class="opt-item"><b>1280 × 720</b><span>缩图输入，执行器自动重映射回 1080p</span></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="total-card">
+      <div>
+        <div class="total-eyebrow">HARNESS SPACE</div>
+        <div class="total-big">126</div>
+        <div class="total-eq">3 × 3 × 7 × 2</div>
+      </div>
+      <div class="total-notes">
+        • 55 个固定 OSWorld 任务<br>
+        • 覆盖 10 个桌面应用域<br>
+        • 单模型完整评测 = <b>6,930</b> 次 episode<br>
+        • 42 套配置 / 每种动作接口
+      </div>
+    </aside>
+  </div>
+
+  <section class="loop-panel">
+    <div class="loop-title">
+      共享执行回环（只替换上下文构建器与动作适配器）
+      <span>预算上限：50 轮决策（单轮可含多动作）</span>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">STEP 01</div>
+        <div class="step-name">构建上下文</div>
+        <div class="step-desc">组装共享提示词、接口 Schema、历史策略与缩放截图</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <div class="step-num">STEP 02</div>
+        <div class="step-name">模型决策</div>
+        <div class="step-desc">固定最高推理档位与温度，单次最多 16,384 token</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <div class="step-num">STEP 03</div>
+        <div class="step-name">全序列校验</div>
+        <div class="step-desc">先解析校验全部调用；不合法则原样重试，3 次失败判 0</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <div class="step-num">STEP 04</div>
+        <div class="step-name">坐标适配执行</div>
+        <div class="step-desc">按顺序在 1920×1080 桌面执行动作并截回新图</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <div class="step-num">STEP 05</div>
+        <div class="step-name">终态打分</div>
+        <div class="step-desc">模型声明完工或满 50 轮，OSWorld 评估器判 0–100 分</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hi-grid">
+    <section class="hi-card">
+      <div class="hi-title">Harness Index（HI）：单任务先算跨配置均方根缺口，再跨任务等权平均</div>
+      <div class="formula-box">
+        HI<sub>m,p</sub> = 100 − √[(100 − μ<sub>m,p</sub>)² + σ<sub>m,p</sub>²] &nbsp;|&nbsp; HI<sub>m</sub> = (1/P) ∑ HI<sub>m,p</sub>
+      </div>
+      <div class="hi-explain">
+        <b>性质直观：</b>所有配置同得 c 分时 HI = c；均值 μ 相同但跨配置方差 σ 越大，HI 越低；提升任意一套配置得分绝不会拉低 HI。区别于 Harness Tax（相对特定参考配置的降幅），HI 衡量跨全配置空间的综合稳健度。
+      </div>
+    </section>
+
+    <section class="ex-card">
+      <div class="hi-title">为什么不能只看均值或单点 Best？</div>
+      <div class="ex-row">
+        <div>
+          <b>稳定型：126 套配置全部得 50 分</b>
+          <span>均值 μ = 50，标准差 σ = 0</span>
+        </div>
+        <div class="ex-score good">HI = 50.0</div>
+      </div>
+      <div class="ex-row">
+        <div>
+          <b>偏科型：一半配置 100 分，一半 0 分</b>
+          <span>均值同样 μ = 50，但 σ = 50</span>
+        </div>
+        <div class="ex-score bad">HI = 29.3</div>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

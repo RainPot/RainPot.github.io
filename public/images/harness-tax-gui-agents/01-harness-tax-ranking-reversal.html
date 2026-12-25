@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Harness Tax：只换动作接口，模型分数反转超 50 分</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1240px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 16px/1.45 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1240px;
+    padding: 32px 38px 30px;
+    background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #eaf4f6 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+  .eyebrow {
+    font: 700 13.5px/1.2 Menlo, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 27px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: #0b2542;
+  }
+  .subtitle {
+    font-size: 15px;
+    color: #3f607d;
+    white-space: nowrap;
+  }
+
+  .top-grid {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-radius: 12px;
+    padding: 20px 22px;
+    box-shadow: 0 6px 18px rgba(15, 43, 70, 0.05);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid #e6eff8;
+  }
+  .card-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #0f2b46;
+  }
+  .pill {
+    font: 700 13px/1 Menlo, monospace;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #edf5ff;
+    color: #1565c0;
+    border: 1px solid #c4dbf6;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pill.warn {
+    background: #fff2f2;
+    color: #be123c;
+    border-color: #f8c6cf;
+  }
+
+  /* Bar comparison */
+  .model-block {
+    margin-bottom: 16px;
+  }
+  .model-block:last-child {
+    margin-bottom: 0;
+  }
+  .model-row-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .model-name {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #0f2b46;
+  }
+  .delta-badge {
+    font: 700 13.5px/1 Menlo, monospace;
+    padding: 4px 9px;
+    border-radius: 6px;
+  }
+  .delta-badge.down {
+    background: #fff1f2;
+    color: #be123c;
+    border: 1px solid #fecdd3;
+  }
+  .delta-badge.up {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+  .bar-item {
+    display: grid;
+    grid-template-columns: 160px 1fr 64px;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 7px;
+  }
+  .bar-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #2c4c6e;
+  }
+  .bar-track {
+    height: 22px;
+    background: #f0f6fc;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #dce8f5;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 5px;
+  }
+  .bar-fill.orange {
+    background: linear-gradient(90deg, #d97706, #f59e0b);
+  }
+  .bar-fill.blue {
+    background: linear-gradient(90deg, #1565c0, #3b82f6);
+  }
+  .bar-fill.teal {
+    background: linear-gradient(90deg, #0f766e, #14b8a6);
+  }
+  .bar-fill.slate {
+    background: linear-gradient(90deg, #64748b, #94a3b8);
+  }
+  .bar-val {
+    font: 700 15px/1 Menlo, monospace;
+    text-align: right;
+    color: #0f2b46;
+  }
+
+  /* Breakdown stats */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-box {
+    background: #f7fbff;
+    border: 1px solid #dce8f5;
+    border-radius: 9px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+  .stat-num {
+    font: 700 24px/1.1 Menlo, monospace;
+    margin-bottom: 5px;
+  }
+  .stat-num.red { color: #be123c; }
+  .stat-num.slate { color: #475569; }
+  .stat-num.teal { color: #0f766e; }
+  .stat-desc {
+    font-size: 13.5px;
+    color: #3a5978;
+    font-weight: 600;
+  }
+
+  .term-box {
+    background: #f8fbff;
+    border: 1px solid #dce8f5;
+    border-radius: 9px;
+    padding: 13px 15px;
+  }
+  .term-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0f2b46;
+    margin-bottom: 10px;
+  }
+  .term-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-top: 1px dashed #d7e4f2;
+    font-size: 14.5px;
+    color: #1f3d5c;
+  }
+  .term-row:first-of-type { border-top: 0; padding-top: 2px; }
+  .term-val {
+    font: 700 14.5px/1 Menlo, monospace;
+    color: #be123c;
+  }
+  .term-val span {
+    color: #64748b;
+    font-weight: 600;
+  }
+  .note-strip {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-left: 3.5px solid #1565c0;
+    background: #edf5ff;
+    border-radius: 0 7px 7px 0;
+    font-size: 14px;
+    color: #173a5e;
+    line-height: 1.45;
+  }
+
+  /* Bottom case study */
+  .case-box {
+    background: #103558;
+    color: #f3f9ff;
+    border-radius: 12px;
+    padding: 18px 22px;
+  }
+  .case-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .case-tag {
+    font: 700 13px/1 Menlo, monospace;
+    color: #7ee8e0;
+    letter-spacing: 0.06em;
+  }
+  .case-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-top: 4px;
+  }
+  .case-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .case-col {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(190, 222, 250, 0.25);
+    border-radius: 9px;
+    padding: 14px 16px;
+  }
+  .case-col.ok {
+    border-left: 4px solid #34d399;
+  }
+  .case-col.fail {
+    border-left: 4px solid #fb7185;
+  }
+  .case-col-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .case-col-name {
+    font-size: 15.5px;
+    font-weight: 700;
+  }
+  .score-tag {
+    font: 700 13.5px/1 Menlo, monospace;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .score-tag.ok { background: #065f46; color: #a7f3d0; }
+  .score-tag.fail { background: #881337; color: #fecdd3; }
+  .code-line {
+    font: 600 12.8px/1.45 Menlo, monospace;
+    background: rgba(8, 25, 45, 0.65);
+    border: 1px solid rgba(190, 222, 250, 0.2);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    color: #e2f1ff;
+    white-space: nowrap;
+  }
+  .hl-bad {
+    color: #fda4af;
+    font-weight: 700;
+  }
+  .hl-ok {
+    color: #6ee7b7;
+    font-weight: 700;
+  }
+  .case-desc {
+    font-size: 14px;
+    color: #d6e9fb;
+    line-height: 1.42;
+  }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">HARNESS TAX · ARXIV:2611.36377 (55 FIXED OSWORLD TASKS)</div>
+      <h1>Harness Tax：只换动作接口，分数波动超 50 分并反转排名</h1>
+    </div>
+    <div class="subtitle">固定模型、任务与推理参数，仅切换工具契约</div>
+  </div>
+
+  <div class="top-grid">
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">同一对模型，换一套 Harness 排名直接翻面</span>
+        <span class="pill warn">反向偏移 &gt; 50 pp</span>
+      </div>
+
+      <div class="model-block">
+        <div class="model-row-title">
+          <span class="model-name">Qwen3.8 Flash Next（55 任务单次对照）</span>
+          <span class="delta-badge down">−52.74 pp Harness Tax</span>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">Unified-schema API</div>
+          <div class="bar-track"><div class="bar-fill orange" style="width:81.64%"></div></div>
+          <div class="bar-val">81.64</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">Primitive API</div>
+          <div class="bar-track"><div class="bar-fill blue" style="width:28.90%"></div></div>
+          <div class="bar-val">28.90</div>
+        </div>
+      </div>
+
+      <div class="model-block">
+        <div class="model-row-title">
+          <span class="model-name">Kimi K3（同一对 Harness 切换，方向完全相反）</span>
+          <span class="delta-badge up">偏好 Primitive（反向）</span>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">切换前（优势配置）</div>
+          <div class="bar-track"><div class="bar-fill teal" style="width:87.66%"></div></div>
+          <div class="bar-val">87.66</div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label">切换后（劣势配置）</div>
+          <div class="bar-track"><div class="bar-fill slate" style="width:32.72%"></div></div>
+          <div class="bar-val">32.72</div>
+        </div>
+      </div>
+
+      <div class="note-strip">
+        跨 18 组 1-截图配对均值同样反转：Unified → Primitive 让 <b>Kimi K3 上涨 +38.52 分</b>，却让 <b>Qwen3.8 Flash Next 下跌 −34.48 分</b>。
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">Qwen3.8 跌掉 52.74 分的去向</span>
+        <span class="pill">55 任务拆解</span>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-num red">31</div>
+          <div class="stat-desc">任务分数下降</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num slate">21</div>
+          <div class="stat-desc">任务分数不变</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num teal">3</div>
+          <div class="stat-desc">任务分数上升</div>
+        </div>
+      </div>
+
+      <div class="term-box">
+        <div class="term-title">异常终止次数剧增（Unified → Primitive，共 55 个任务）</div>
+        <div class="term-row">
+          <span>连续 3 次格式校验失败直接判 0 分</span>
+          <span class="term-val"><span>2 →</span> 20 次</span>
+        </div>
+        <div class="term-row">
+          <span>耗尽 50 轮决策预算仍未完成</span>
+          <span class="term-val"><span>2 →</span> 16 次</span>
+        </div>
+      </div>
+
+      <div class="note-strip">
+        其余条件完全锁定：Native calls、1 张 1920×1080 截图、Recent-1 历史、50 步决策预算、无错误反馈重试。
+      </div>
+    </section>
+  </div>
+
+  <section class="case-box">
+    <div class="case-head">
+      <div>
+        <div class="case-tag">单任务现场 · IMPRESS 插入 BASEBALL.MP3 音频</div>
+        <div class="case-title">不是模型不会做任务，而是死在动作接口的参数类型校验上</div>
+      </div>
+      <span class="pill" style="background:rgba(255,255,255,0.12);color:#9ef3ec;border-color:rgba(158,243,236,0.35);">同一模型 · 同一任务</span>
+    </div>
+
+    <div class="case-cols">
+      <div class="case-col ok">
+        <div class="case-col-top">
+          <span class="case-col-name">Unified-schema API（坐标数组 [0, 999]）</span>
+          <span class="score-tag ok">13 步 · 100 分</span>
+        </div>
+        <div class="code-line">computer_use({"action":"left_click","coordinate":<span class="hl-ok">[777,171]</span>})</div>
+        <div class="case-desc">首轮校验即通过，随后顺利选择文件、插入音频并保存演示文稿。</div>
+      </div>
+
+      <div class="case-col fail">
+        <div class="case-col-top">
+          <span class="case-col-name">Primitive API（独立像素整数 x, y）</span>
+          <span class="score-tag fail">1 步 · 0 动作 · 0 分</span>
+        </div>
+        <div class="code-line">click({"x": <span class="hl-bad">[780]</span>, "y": <span class="hl-bad">[126]</span>}) &nbsp;× 3 次均因非整数被拒</div>
+        <div class="case-desc">沿用数组习惯触发 <code>x must be integer</code>，无反馈盲重试 3 次后任务直接中止。</div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

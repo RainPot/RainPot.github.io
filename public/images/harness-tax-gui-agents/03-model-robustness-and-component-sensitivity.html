@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>8 款模型跨 126 套 Harness 成绩、分布与主敏感轴</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1240px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 16px/1.45 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1240px;
+    padding: 32px 38px 30px;
+    background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #eaf4f6 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    margin-bottom: 18px;
+  }
+  .eyebrow {
+    font: 700 13.5px/1.2 Menlo, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 27px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: #0b2542;
+  }
+  .subtitle {
+    font-size: 15px;
+    color: #3f607d;
+    white-space: nowrap;
+  }
+
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-radius: 10px;
+    padding: 11px 18px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: #27496d;
+  }
+  .leg {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 600;
+  }
+  .sw-range { width: 22px; height: 4px; background: #94a3b8; border-radius: 2px; }
+  .sw-p { width: 22px; height: 12px; background: #3b82f6; border-radius: 4px; }
+  .sw-p.closed { background: #0f766e; }
+  .sw-dot { width: 12px; height: 12px; border-radius: 50%; background: #0f2b46; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #0f2b46; }
+  .sw-best { width: 10px; height: 10px; transform: rotate(45deg); background: #d97706; }
+
+  .table-card {
+    background: #ffffff;
+    border: 1.5px solid #c9dcef;
+    border-radius: 12px;
+    padding: 16px 20px 18px;
+    box-shadow: 0 6px 18px rgba(15, 43, 70, 0.05);
+    margin-bottom: 16px;
+  }
+  .hdr-row, .m-row {
+    display: grid;
+    grid-template-columns: 205px 1fr 78px 72px 72px 175px;
+    gap: 14px;
+    align-items: center;
+  }
+  .hdr-row {
+    padding: 0 4px 10px;
+    border-bottom: 2px solid #dce8f5;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #3f607d;
+  }
+  .hdr-row .num-col { text-align: right; }
+  .m-row {
+    padding: 12px 4px;
+    border-bottom: 1px solid #eaf1f8;
+  }
+  .m-row:last-child { border-bottom: 0; }
+  .group-sep {
+    font: 700 12.5px/1 Menlo, monospace;
+    color: #1565c0;
+    background: #f2f8ff;
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin: 6px 0 2px;
+    letter-spacing: 0.05em;
+  }
+  .group-sep.closed {
+    color: #0f766e;
+    background: #eefaf8;
+  }
+
+  .m-name {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #0f2b46;
+  }
+  .m-sub {
+    font: 600 12.5px/1.2 Menlo, monospace;
+    color: #5b7896;
+    margin-top: 2px;
+  }
+
+  /* Range plot */
+  .plot-wrap {
+    position: relative;
+    height: 30px;
+    display: flex;
+    align-items: center;
+  }
+  .grid-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: #e8f0f8;
+  }
+  .full-span {
+    position: absolute;
+    height: 4px;
+    background: #cbd5e1;
+    border-radius: 2px;
+  }
+  .p10-p90 {
+    position: absolute;
+    height: 14px;
+    border-radius: 5px;
+    background: rgba(21, 101, 192, 0.28);
+    border: 1.5px solid #1565c0;
+  }
+  .p10-p90.closed {
+    background: rgba(15, 118, 110, 0.26);
+    border-color: #0f766e;
+  }
+  .mean-dot {
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    margin-left: -6.5px;
+    border-radius: 50%;
+    background: #0f2b46;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 1.5px #0f2b46;
+    z-index: 3;
+  }
+  .best-diamond {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    transform: rotate(45deg);
+    background: #d97706;
+    border: 1.5px solid #ffffff;
+    z-index: 4;
+  }
+  .axis-row {
+    display: grid;
+    grid-template-columns: 205px 1fr 78px 72px 72px 175px;
+    gap: 14px;
+    padding: 8px 4px 0;
+    border-top: 1px solid #dce8f5;
+  }
+  .axis-ticks {
+    display: flex;
+    justify-content: space-between;
+    font: 600 12.5px/1 Menlo, monospace;
+    color: #5b7896;
+  }
+
+  .num-val {
+    font: 700 15px/1 Menlo, monospace;
+    text-align: right;
+    color: #0f2b46;
+  }
+  .hi-pill {
+    font: 700 14.5px/1 Menlo, monospace;
+    text-align: center;
+    padding: 5px 8px;
+    border-radius: 7px;
+    background: #edf5ff;
+    color: #1565c0;
+    border: 1px solid #c4dbf6;
+  }
+  .hi-pill.top {
+    background: #ecfdf5;
+    color: #047857;
+    border-color: #a7f3d0;
+  }
+  .hi-pill.low {
+    background: #fff1f2;
+    color: #be123c;
+    border-color: #fecdd3;
+  }
+  .sd-val {
+    font: 600 14.5px/1 Menlo, monospace;
+    text-align: right;
+    color: #476582;
+  }
+  .sd-val.high { color: #be123c; font-weight: 700; }
+
+  .sens-tag {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: #fff7ed;
+    color: #b45309;
+    border: 1px solid #fed7aa;
+  }
+  .sens-tag.hist {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+  }
+
+  .takeaway-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .tk {
+    background: #103558;
+    color: #f3f9ff;
+    border-radius: 10px;
+    padding: 13px 16px;
+  }
+  .tk-k {
+    font: 700 12.5px/1.2 Menlo, monospace;
+    color: #7ee8e0;
+    margin-bottom: 5px;
+  }
+  .tk-v {
+    font-size: 14px;
+    color: #e2f1ff;
+    line-height: 1.42;
+  }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">MAIN BENCHMARK · TAB. 1 &amp; FIG. 4–5 (55 TASKS × 126 HARNESSES)</div>
+      <h1>8 款模型跨 Harness 表现：单点峰值最高者，稳健度未必在前列</h1>
+    </div>
+    <div class="subtitle">横轴为 0–100 分，按模型类型与 Mean 排序</div>
+  </div>
+
+  <div class="legend-bar">
+    <span class="leg"><span class="sw-range"></span>Worst – Best 全跨度</span>
+    <span class="leg"><span class="sw-p closed"></span>闭源 P10–P90</span>
+    <span class="leg"><span class="sw-p"></span>开源 P10–P90</span>
+    <span class="leg"><span class="sw-dot"></span>全局均值 Mean</span>
+    <span class="leg"><span class="sw-best"></span>单套最高 Best</span>
+  </div>
+
+  <section class="table-card">
+    <div class="hdr-row">
+      <div>模型</div>
+      <div>126 套配置分数分布（0 → 100）</div>
+      <div class="num-col">Mean</div>
+      <div style="text-align:center">HI</div>
+      <div class="num-col">SD<sub>cfg</sub></div>
+      <div>主敏感维度（Fig. 5a）</div>
+    </div>
+
+    <div class="group-sep closed">CLOSED-SOURCE MODELS · 闭源模型</div>
+
+    <div class="m-row">
+      <div>
+        <div class="m-name">GPT 6 Astra</div>
+        <div class="m-sub">57.99 – 94.37</div>
+      </div>
+      <div class="plot-wrap">
+        <div class="grid-line" style="left:20%"></div><div class="grid-line" style="left:40%"></div><div class="grid-line" style="left:60%"></div><div class="grid-line" style="left:80%"></div>
+        <div class="full-span" style="left:57.99%;width:36.38%"></div>
+        <div class="p10-p90 closed" style="left:84.27%;width:9.91%"></div>
+        <div class="mean-dot" style="left:88.31%"></div>
+        <div class="best-diamond" style="left:94.37%"></div>
+      </div>
+      <div class="num-val">88.31</div>
+      <div class="hi-pill top">73.62</div>
+      <div class="sd-val">6.78</div>
+      <div><span class="sens-tag hist">文本历史 H（−11.45）</span></div>
+    </div>
+
+    <div class="m-row">
+      <div>
+        <div class="m-name">Claude Fable 5</div>
+        <div class="m-sub">14.29 – 94.07</div>
+      </div>
+      <div class="plot-wrap">
+        <div class="grid-line" style="left:20%"></div><div class="grid-line" style="left:40%"></div><div class="grid-line" style="left:60%"></div><div class="grid-line" style="left:80%"></div>
+        <div class="full-span" style="left:14.29%;width:79.78%"></div>
+        <div class="p10-p90 closed" style="left:52.45%;width:35.88%"></div>
+        <div class="mean-dot" style="left:75.58%"></div>
+        <div class="best-diamond" style="left:94.07%"></div>
+      </div>
+      <div class="num-val">75.58</div>
+      <div class="hi-pill top">57.28</div>
+      <div class="sd-val">15.17</div>
+      <div><span class="sens-tag">动作接口 I（偏 Primitive）</span></div>
+    </div>
+
+    <div class="group-sep">OPEN-WEIGHT MODELS · 开源权重模型</div>
+
+    <div class="m-row">
+      <div>
+        <div class="m-name">Qwen3.8 Flash Next</div>
+        <div class="m-sub">9.09 – 92.36</div>
+      </div>
+      <div class="plot-wrap">
+        <div class="grid-line" style="left:20%"></div><div class="grid-line" style="left:40%"></div><div class="grid-line" style="left:60%"></div><div class="grid-line" style="left:80%"></div>
+        <div class="full-span" style="left:9.09%;width:83.27%"></div>
+        <div class="p10-p90" style="left:49.80%;width:37.10%"></div>
+        <div class="mean-dot" style="left:72.89%"></div>
+        <div class="best-diamond" style="left:92.36%"></div>
+      </div>
+      <div class="num-val">72.89</div>
+      <div class="hi-pill">52.39</div>
+      <div class="sd-val">16.87</div>
+      <div><span class="sens-tag">动作接口 I（偏 Unified）</span></div>
+    </div>
+
+    <div class="m-row">
+      <div>
+        <div class="m-name">GLM 5.3 Flash</div>
+        <div class="m-sub">10.91 – 90.71</div>
+      </div>
+      <div class="plot-wrap">
+        <div class="grid-line" style="left:20%"></div><div class="grid-line" style="left:40%"></div><div class="grid-line" style="left:60%"></div><div class="grid-line" style="left:80%"></div>
+        <div class="full-span" style="left:10.91%;width:79.80%"></div>
+        <div class="p10-p90" style="left:38.91%;width:47.79%"></div>
+        <div class="mean-dot" style="left:67.99%"></div>
+        <div class="best-diamond" style="left:90.71%"></div>
+      </div>
+      <div class="num-val">67.99</div>
+      <div class="hi-pill">46.60</div>
+      <div class="sd-val">19.09</div>
+      <div><span class="sens-tag">动作接口 I（弱 Unified）</span></div>
+    </div>
+
+    <div class="m-row">
+      <div>
+        <div class="m-name">DeepSeek v4.1 Flash</div>
+        <div class="m-sub">24.35 – 88.91</div>
+      </div>
+      <div class="plot-wrap">
+        <div class="grid-line" style="left:20%"></div><div class="grid-line" style="left:40%"></div><div class="grid-line" style="left:60%"></div><div class="grid-line" style="left:80%"></div>
+        <div class="full-span" style="left:24.35%;width:64.56%"></div>
+        <div class="p10-p90" style="left:39.43%;width:40.13%"></div>
+        <div class="mean-dot" style="left:62.87%"></div>
+        <div class="best-diamond" style="left:88.91%"></div>
+      </div>
+      <div class="num-val">62.87</div>
+      <div class="hi-pill">43.73</div>
+      <div class="sd-val">15.58</div>
+      <div><span class="sens-tag hist">文本历史 H（−24.47）</span></div>
+    </div>
+
+    <div class="m-row">
+      <div>
+        <div class="m-name">Kimi K3</div>
+        <div class="m-sub">3.77 – 95.87（全场最高）</div>
+      </div>
+      <div class="plot-wrap">
+        <div class="grid-line" style="left:20%"></div><div class="grid-line" style="left:40%"></div><div class="grid-line" style="left:60%"></div><div class="grid-line" style="left:80%"></div>
+        <div class="full-span" style="left:3.77%;width:92.10%"></div>
+        <div class="p10-p90" style="left:33.02%;width:57.52%"></div>
+        <div class="mean-dot" style="left:58.27%"></div>
+        <div class="best-diamond" style="left:95.87%"></div>
+      </div>
+      <div class="num-val">58.27</div>
+      <div class="hi-pill low">38.17</div>
+      <div class="sd-val high">21.90</div>
+      <div><span class="sens-tag">接口 I + 协议 P（21.24）</span></div>
+    </div>
+
+    <div class="m-row">
+      <div>
+        <div class="m-name">Qwen3.5 397B (FP8)</div>
+        <div class="m-sub">1.82 – 81.62</div>
+      </div>
+      <div class="plot-wrap">
+        <div class="grid-line" style="left:20%"></div><div class="grid-line" style="left:40%"></div><div class="grid-line" style="left:60%"></div><div class="grid-line" style="left:80%"></div>
+        <div class="full-span" style="left:1.82%;width:79.80%"></div>
+        <div class="p10-p90" style="left:3.64%;width:66.90%"></div>
+        <div class="mean-dot" style="left:24.62%"></div>
+        <div class="best-diamond" style="left:81.62%"></div>
+      </div>
+      <div class="num-val">24.62</div>
+      <div class="hi-pill low">14.48</div>
+      <div class="sd-val high">26.40</div>
+      <div><span class="sens-tag">动作接口 I（强绑 Unified）</span></div>
+    </div>
+
+    <div class="m-row">
+      <div>
+        <div class="m-name">Kimi K2.6</div>
+        <div class="m-sub">0.00 – 56.00</div>
+      </div>
+      <div class="plot-wrap">
+        <div class="grid-line" style="left:20%"></div><div class="grid-line" style="left:40%"></div><div class="grid-line" style="left:60%"></div><div class="grid-line" style="left:80%"></div>
+        <div class="full-span" style="left:0%;width:56%"></div>
+        <div class="p10-p90" style="left:1.87%;width:41.71%"></div>
+        <div class="mean-dot" style="left:20.45%"></div>
+        <div class="best-diamond" style="left:56%"></div>
+      </div>
+      <div class="num-val">20.45</div>
+      <div class="hi-pill low">12.31</div>
+      <div class="sd-val">15.21</div>
+      <div><span class="sens-tag">动作接口 I（偏 Unified）</span></div>
+    </div>
+
+    <div class="axis-row">
+      <div></div>
+      <div class="axis-ticks"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span></div>
+      <div></div><div></div><div></div><div></div>
+    </div>
+  </section>
+
+  <div class="takeaway-grid">
+    <div class="tk">
+      <div class="tk-k">核心反差 · KIMI K3</div>
+      <div class="tk-v">单套配置最高 <b>95.87</b> 居全场第一，但 P10 跌至 <b>33.02</b>，HI 仅 <b>38.17</b>——单榜单打榜掩盖了跨配置脆性。</div>
+    </div>
+    <div class="tk">
+      <div class="tk-k">稳健标杆 · GPT 6 ASTRA</div>
+      <div class="tk-v">P10–P90 仅跨 <b>84.27–94.18</b>（SD<sub>cfg</sub> 6.78），接口已基本脱敏，剩余敏感点转到历史文本压缩。</div>
+    </div>
+    <div class="tk">
+      <div class="tk-k">代际变向 · 同家族不互通</div>
+      <div class="tk-v">Kimi K2.6 偏 Unified、Kimi K3 翻向 Primitive；历史压缩（Operation briefs）则无一例外拉低全部 8 款模型。</div>
+    </div>
+  </div>
+</main>
+</body>
+</html>
