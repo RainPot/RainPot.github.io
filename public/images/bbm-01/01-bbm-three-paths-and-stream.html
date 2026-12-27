@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>BBM-0.1 云端单参数三通路与全双工事件流总览</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1180px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 15.5px/1.42 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1180px;
+    padding: 28px 34px 26px;
+    background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .eyebrow {
+    font: 700 13px/1.2 Menlo, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  h1 {
+    font-size: 26px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    font: 600 14px/1.2 Menlo, monospace;
+    color: #3f607d;
+    white-space: nowrap;
+  }
+
+  .zone {
+    background: #ffffff;
+    border: 1.5px solid #c7dcef;
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.045);
+  }
+  .zone-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1.5px solid #e6eff8;
+  }
+  .zone-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f2b46;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill {
+    font: 700 12.5px/1 Menlo, monospace;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: #eaf3fc;
+    color: #1565c0;
+    border: 1px solid #c6def5;
+  }
+  .pill.teal {
+    background: #e9f8f5;
+    color: #0f766e;
+    border-color: #b7e6dd;
+  }
+
+  .brain-grid {
+    display: grid;
+    grid-template-columns: 270px 38px 235px 38px 1fr;
+    align-items: stretch;
+  }
+  .panel {
+    background: #f5f9fe;
+    border: 1px solid #cfe2f5;
+    border-radius: 9px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .panel-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #0f2b46;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .panel-title code {
+    font: 700 12.5px Menlo, monospace;
+    color: #1565c0;
+  }
+  .stream-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 1px solid #d7e6f5;
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 13.5px;
+  }
+  .tag {
+    font: 700 12.5px/1 Menlo, monospace;
+    min-width: 26px;
+    text-align: center;
+    padding: 4px 5px;
+    border-radius: 4px;
+    color: #ffffff;
+  }
+  .tag-u { background: #0f766e; }
+  .tag-d { background: #1565c0; }
+  .tag-z { background: #4338ca; }
+
+  .note-box {
+    margin-top: auto;
+    background: #eaf3fc;
+    border: 1px solid #c6def5;
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 13px;
+    color: #264869;
+    line-height: 1.38;
+  }
+
+  .trunk {
+    background: linear-gradient(180deg, #10375c 0%, #174978 100%);
+    color: #f0f7ff;
+    border-radius: 9px;
+    padding: 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .trunk-eyebrow {
+    font: 700 12px/1 Menlo, monospace;
+    color: #7ee8e0;
+    letter-spacing: 0.06em;
+  }
+  .trunk-title {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .trunk-item {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(186, 224, 255, 0.25);
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 13.2px;
+    line-height: 1.35;
+  }
+  .trunk-item code {
+    font: 700 12.5px Menlo, monospace;
+    color: #93f5ec;
+  }
+
+  .paths {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .path-card {
+    background: #ffffff;
+    border: 1.5px solid #d1e2f2;
+    border-left: 5px solid var(--c);
+    border-radius: 8px;
+    padding: 9px 12px;
+  }
+  .path-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .path-name {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--c);
+  }
+  .path-meta {
+    font: 700 12px/1 Menlo, monospace;
+    color: #3a5b7c;
+    background: #f0f6fc;
+    padding: 3px 7px;
+    border-radius: 4px;
+  }
+  .path-desc {
+    font-size: 13.5px;
+    color: #2b4966;
+    line-height: 1.38;
+  }
+  .path-desc code {
+    font: 700 12.5px Menlo, monospace;
+    color: #10375c;
+  }
+
+  .arrow-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bus {
+    margin: 12px 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .bus-lane {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13.8px;
+    font-weight: 600;
+  }
+  .bus-up {
+    background: #e9f8f5;
+    border: 1.5px solid #99ddd0;
+    color: #0b5a53;
+  }
+  .bus-down {
+    background: #eaf3fc;
+    border: 1.5px solid #a9cdf2;
+    color: #0f4485;
+  }
+  .bus-lane code {
+    font: 700 12.8px Menlo, monospace;
+  }
+
+  .bodies-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .body-card {
+    background: #f7fbfb;
+    border: 1.5px solid #c3e3de;
+    border-left: 5px solid #0f766e;
+    border-radius: 9px;
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .body-card.ext {
+    background: #fafbff;
+    border-color: #d2d7f5;
+    border-left-color: #4338ca;
+  }
+  .body-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .body-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #0f2b46;
+  }
+  .body-tag {
+    font: 700 12px/1 Menlo, monospace;
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: #e4f5f2;
+    color: #0f766e;
+  }
+  .body-card.ext .body-tag {
+    background: #ededfd;
+    color: #4338ca;
+  }
+  .body-card p {
+    font-size: 13.5px;
+    color: #304f6b;
+    line-height: 1.38;
+  }
+  .body-card code {
+    font: 700 12.5px Menlo, monospace;
+    color: #10375c;
+  }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">BBM ARCHITECTURE · CLOUD BRAIN &amp; EDGE BODIES</div>
+      <h1>BBM 总体架构：云端单参数三通路，经全双工事件流驱动多端侧身体</h1>
+    </div>
+    <div class="subtitle">arXiv:2612.36600 · BitMiracle AI Lab</div>
+  </div>
+
+  <section class="zone">
+    <div class="zone-head">
+      <div class="zone-title">云端大脑 Brain（Cloud）</div>
+      <span class="pill">统一参数 θ · 末尾路径符号选路 · 前缀 KV-Cache 复用</span>
+    </div>
+
+    <div class="brain-grid">
+      <div class="panel">
+        <div class="panel-title">事件历史快照 <code>H_t</code></div>
+        <div class="stream-row"><span class="tag tag-u">U</span><span>上行：观测、语音、状态与反射报告</span></div>
+        <div class="stream-row"><span class="tag tag-d">D</span><span>下行：各 tick 派发的抽象动作记录</span></div>
+        <div class="stream-row"><span class="tag tag-z">Z</span><span>内部：转交请求、慢思考指导与记忆</span></div>
+        <div class="note-box">
+          <b>追加写 + 因果快照：</b>每条事件带统一时钟戳 <code>t_e</code>；活跃窗口叠加在途状态行 <code>now(τ_k)</code>。
+        </div>
+      </div>
+
+      <div class="arrow-col">
+        <svg width="32" height="24" viewBox="0 0 32 24"><path d="M3 12 H26 M19 5 L27 12 L19 19" stroke="#1565c0" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="trunk">
+        <div class="trunk-eyebrow">SHARED TRUNK θ</div>
+        <div class="trunk-title">单底座共享参数</div>
+        <div class="trunk-item">参考底座：<code>Qwen4-35B-A3B</code>（FP8 推理）</div>
+        <div class="trunk-item">统一残差：非专家线性层 <code>rank-8 LoRA</code>（27.55M）</div>
+        <div class="trunk-item">前缀复用：未变前缀复用 <code>KV-Cache</code>，增量开销 <code style="white-space:nowrap">O(n<sub>k</sub>N)</code></div>
+      </div>
+
+      <div class="arrow-col">
+        <svg width="32" height="24" viewBox="0 0 32 24"><path d="M3 12 H26 M19 5 L27 12 L19 19" stroke="#1565c0" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <div class="paths">
+        <div class="path-card" style="--c:#1565c0">
+          <div class="path-top">
+            <span class="path-name">1. 小脑 Cerebellum（主循环）</span>
+            <span class="path-meta">Δ=1s 节拍 · β_f=0 · 唯一写 D</span>
+          </div>
+          <div class="path-desc">每 tick 在当前动作空间与 <code>∅</code>（沉默）/ <code>DEFER</code>（转交）上解码动作集 <code>A_k</code>，可并发派发多端。</div>
+        </div>
+        <div class="path-card" style="--c:#c2410c">
+          <div class="path-top">
+            <span class="path-name">2. 大脑 Cerebrum（慢思考）</span>
+            <span class="path-meta">由 DEFER / 周期触发 · 写回 Z</span>
+          </div>
+          <div class="path-desc">以更大预算 <code>β_s</code> 异步生成阶段性指导 <code>z</code>，附起止时间戳 <code>(s, s')</code> 回流，不阻塞主循环。</div>
+        </div>
+        <div class="path-card" style="--c:#4338ca">
+          <div class="path-top">
+            <span class="path-name">3. 海马体 Hippocampus（记忆）</span>
+            <span class="path-meta">窗口满归档 · 按需检索 · 写回 Z</span>
+          </div>
+          <div class="path-desc">压缩旧窗口为语义条目 <code>m_i</code> 并保留关键帧不可失效指针；记忆独立于具体身体，可跨设备迁移。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="bus">
+    <div class="bus-lane bus-up">
+      <span>▲ 上行 <code>Uplink U</code>：观测帧 / 语音转写 / 执行状态 / 反射上报</span>
+      <span style="white-space:nowrap">异步并行 · 不阻塞</span>
+    </div>
+    <div class="bus-lane bus-down">
+      <span>▼ 下行 <code>Downlink D</code>：抽象动作集 <code>A<sub>k</sub></code> / <code>cancel(ι)</code></span>
+      <span style="white-space:nowrap">热插拔 <code>A<sub>t</sub> = ⋃A(b)</code></span>
+    </div>
+  </div>
+
+  <section class="zone">
+    <div class="zone-head">
+      <div class="zone-title">端侧身体 Edge Bodies（热插拔 · 本地闭环）</div>
+      <span class="pill teal">更换或熟练化身体时，云端 θ 与记忆 M 均不改动</span>
+    </div>
+    <div class="bodies-grid">
+      <div class="body-card">
+        <div class="body-head">
+          <span class="body-title">Body A：通信终端（手机）</span>
+          <span class="body-tag">事件级模拟</span>
+        </div>
+        <p>上行传用户指令转写文本，下行播报语音与屏幕提示；负责跨设备指令中转与状态反馈。</p>
+      </div>
+      <div class="body-card">
+        <div class="body-head">
+          <span class="body-title">Body B：机械臂与夹爪</span>
+          <span class="body-tag">MuJoCo 闭环</span>
+        </div>
+        <p>暴露 <code>reach / grasp / place / stop</code>；本地毫秒级接触反射与 144 次闲时偏置自学习。</p>
+      </div>
+      <div class="body-card ext">
+        <div class="body-head">
+          <span class="body-title">Body N：任意新接入构型</span>
+          <span class="body-tag">attach 即生效</span>
+        </div>
+        <p>通过 <code>attach</code> 声明动作描述与参数 Schema 即并入候选集；换三棱柱或旋转关节臂均无需重训大脑。</p>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

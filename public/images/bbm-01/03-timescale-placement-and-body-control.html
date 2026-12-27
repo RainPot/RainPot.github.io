@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>物理时间尺度分层与端侧元部件三速自适应机制</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1180px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 15px/1.42 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1180px;
+    padding: 28px 34px 26px;
+    background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 16px;
+  }
+  .eyebrow {
+    font: 700 13px/1.2 Menlo, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  h1 {
+    font-size: 25px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    font: 600 13.5px Menlo, monospace;
+    color: #3f607d;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+  .card {
+    background: #ffffff;
+    border: 1.5px solid #c7dcef;
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.045);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card-title {
+    font-size: 17.5px;
+    font-weight: 700;
+    padding-bottom: 9px;
+    border-bottom: 1.5px solid #e6eff8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-title span {
+    font: 700 12px Menlo, monospace;
+    color: #1565c0;
+    background: #eaf3fc;
+    padding: 4px 8px;
+    border-radius: 5px;
+  }
+
+  .tier {
+    border: 1.5px solid var(--bd);
+    border-left: 6px solid var(--c);
+    background: var(--bg);
+    border-radius: 9px;
+    padding: 10px 13px;
+  }
+  .tier-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .tier-name {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--c);
+  }
+  .tier-time {
+    font: 700 12.5px Menlo, monospace;
+    background: #ffffff;
+    border: 1px solid var(--bd);
+    color: #10375c;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .tier p {
+    font-size: 13.5px;
+    color: #2b4a68;
+    line-height: 1.38;
+  }
+  .tier code {
+    font: 700 12.5px Menlo, monospace;
+    color: #10375c;
+  }
+
+  .boundary-line {
+    background: #10375c;
+    color: #eaf4ff;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 13.2px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .boundary-line code {
+    font: 700 12.8px Menlo, monospace;
+    color: #7ee8e0;
+  }
+
+  .ctrl-law {
+    background: #f3f8fe;
+    border: 1.5px solid #c6def5;
+    border-radius: 9px;
+    padding: 11px 13px;
+  }
+  .ctrl-head {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0f2b46;
+    margin-bottom: 7px;
+  }
+  .branch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .branch {
+    background: #ffffff;
+    border: 1px solid #d1e2f2;
+    border-top: 4px solid var(--c);
+    border-radius: 7px;
+    padding: 8px 10px;
+  }
+  .branch strong {
+    display: block;
+    font-size: 13.8px;
+    color: var(--c);
+    margin-bottom: 4px;
+  }
+  .branch p {
+    font-size: 12.8px;
+    color: #31506d;
+    line-height: 1.36;
+  }
+  .branch code {
+    font: 700 12px Menlo, monospace;
+    color: #10375c;
+  }
+
+  .param-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .param-row {
+    display: grid;
+    grid-template-columns: 104px 1fr;
+    gap: 10px;
+    align-items: center;
+    background: #f8fbfb;
+    border: 1px solid #cce3df;
+    border-radius: 8px;
+    padding: 8px 11px;
+  }
+  .param-key {
+    font: 700 13px/1.25 Menlo, monospace;
+    color: #0f766e;
+    background: #e6f6f3;
+    border: 1px solid #b5e3da;
+    border-radius: 5px;
+    padding: 6px 6px;
+    text-align: center;
+  }
+  .param-val {
+    font-size: 13.2px;
+    color: #294865;
+    line-height: 1.36;
+  }
+  .param-val strong {
+    color: #0f2b46;
+  }
+  .param-val code {
+    font: 700 12.2px Menlo, monospace;
+    color: #10375c;
+  }
+  .guard-strip {
+    margin-top: auto;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 7px;
+    padding: 8px 11px;
+    font-size: 13px;
+    color: #9a3412;
+    line-height: 1.36;
+  }
+  .guard-strip code {
+    font: 700 12.2px Menlo, monospace;
+  }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">TIME-SCALE PLACEMENT &amp; EDGE METACOMPONENT</div>
+      <h1>按物理时间尺度切分计算与学习：为什么高频闭环必须留在端侧身体</h1>
+    </div>
+    <div class="subtitle">论文 Section 2.6 &amp; Section 3</div>
+  </div>
+
+  <div class="split">
+    <!-- Left: Time scales -->
+    <section class="card">
+      <div class="card-title">
+        四层物理时间尺度与放置边界
+        <span>5 Placement Principles</span>
+      </div>
+
+      <div class="tier" style="--c:#4338ca;--bg:#f6f6ff;--bd:#d0d1f7">
+        <div class="tier-top">
+          <span class="tier-name">云端 · 大脑慢思考 &amp; 海马体</span>
+          <span class="tier-time">数秒 ～ 跨会话</span>
+        </div>
+        <p>长程规划、语义归档与跨设备经验迁移；延迟容忍度高，异步执行不阻断小脑。</p>
+      </div>
+
+      <div class="tier" style="--c:#1565c0;--bg:#f2f8ff;--bd:#c7def5">
+        <div class="tier-top">
+          <span class="tier-name">云端 · 小脑节拍主循环</span>
+          <span class="tier-time">亚秒 ～ 秒级 (Δ=1s)</span>
+        </div>
+        <p>多设备语义协同、并发派发、突发打断取消与沉默判断；受单拍推理与网络往返约束。</p>
+      </div>
+
+      <div class="boundary-line">
+        <span>云端决策延迟下界分界线</span>
+        <code>D<sub>brain</sub> = 2d<sub>n</sub> + max(Δ, d) + d</code>
+      </div>
+
+      <div class="tier" style="--c:#0f766e;--bg:#eefaf7;--bd:#b6e3da">
+        <div class="tier-top">
+          <span class="tier-name">端侧 · 身体闲时慢学习（经验回放）</span>
+          <span class="tier-time">数十 ～ 上百次执行</span>
+        </div>
+        <p>闲时回放本地日志 <code>D<sub>c</sub></code>，按成败结果更新实例权重 <code>ω<sub>c</sub></code>（轨迹不上传）。</p>
+      </div>
+
+      <div class="tier" style="--c:#065f46;--bg:#ecfdf5;--bd:#a7f3d0">
+        <div class="tier-top">
+          <span class="tier-name">端侧 · 元部件毫秒控制与反射</span>
+          <span class="tier-time">~1 ms 控制周期</span>
+        </div>
+        <p>接触力控与碰撞急停；1 Hz 下 250 ms 即生 90° 相位滞后，必须本地闭环。</p>
+      </div>
+    </section>
+
+    <!-- Right: Body control & 3-speed learning -->
+    <section class="card">
+      <div class="card-title">
+        端侧元部件内部机制（Component c）
+        <span>控制律 + 三速参数</span>
+      </div>
+
+      <div class="ctrl-law">
+        <div class="ctrl-head">双通道优先级开关（每次毫秒级控制步执行）</div>
+        <div class="branch-grid">
+          <div class="branch" style="--c:#c2410c">
+            <strong>① 安全反射（最高优先）</strong>
+            <p>先天反射 <code>g<sub>c</sub>(o<sub>t</sub>)&gt;0</code> 或习得预警 <code>ĝ(o<sub>t</sub>;ω<sub>c</sub>)&gt;ϑ</code> 触发时，立刻输出固定保护动作 <code>ρ<sub>c</sub>(o<sub>t</sub>)</code> 并上报。</p>
+          </div>
+          <div class="branch" style="--c:#1565c0">
+            <strong>② 效应器执行（常规）</strong>
+            <p>无反射触发时，输出先验策略叠加有界残差：<code>π(o<sub>t</sub>, a; ψ, ϕ<sub>c</sub>) + ξ(o<sub>t</sub>, a; ω<sub>c</sub>)</code>。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="param-list">
+        <div class="param-row">
+          <div class="param-key">类先验 ψ<br>冻结</div>
+          <div class="param-val"><strong>离线元训练，部署后冻结：</strong>同类元部件共享，覆盖几何、负载与摩擦分布。</div>
+        </div>
+        <div class="param-row">
+          <div class="param-key">场景向量 ϕ<sub>c</sub><br>每步更新</div>
+          <div class="param-val"><strong>递推最小二乘快适应：</strong>每步用预测误差 <code>o<sub>t+1</sub> − ô<sub>t+1</sub></code> 修正并投影回安全盒 <code>Φ<sub>ψ</sub></code>。</div>
+        </div>
+        <div class="param-row">
+          <div class="param-key">局部权重 ω<sub>c</sub><br>闲时更新</div>
+          <div class="param-val"><strong>日志回放慢学习：</strong>按结果损失 <code>L<sub>out</sub></code> 与反射损失 <code>L<sub>ref</sub></code> 更新 <code>ξ</code> 与 <code>ĝ</code>（本轮实测 2D 偏置）。</div>
+        </div>
+      </div>
+
+      <div class="guard-strip">
+        <b>安全护栏与防标签自毁：</b>残差受限 <code>‖ξ‖<sub>∞</sub> ≤ ε</code>，归零 <code>(ϕ<sub>c</sub>, ω<sub>c</sub>)</code> 即秒回出厂先验；习得反射以概率 <code>p<sub>0</sub></code> 随机暂停，避免早干预抹掉先天反射监督信号。
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

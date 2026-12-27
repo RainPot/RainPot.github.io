@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>一脑双体异步协同与空中急停时间轴</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1180px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 15px/1.4 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1180px;
+    padding: 28px 34px 24px;
+    background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 16px;
+  }
+  .eyebrow {
+    font: 700 13px/1.2 Menlo, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  h1 {
+    font-size: 25px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    font: 600 13.5px Menlo, monospace;
+    color: #3f607d;
+  }
+
+  .board {
+    background: #ffffff;
+    border: 1.5px solid #c7dcef;
+    border-radius: 12px;
+    padding: 16px 18px 14px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.045);
+  }
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: 152px repeat(5, 1fr);
+    gap: 10px 10px;
+    align-items: stretch;
+  }
+  .col-head {
+    background: #10375c;
+    color: #eef6ff;
+    border-radius: 7px;
+    padding: 7px 10px;
+    text-align: center;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .col-head.corner {
+    background: #eaf3fc;
+    color: #1565c0;
+    border: 1px solid #c7dcef;
+    font: 700 12.5px Menlo, monospace;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lane-label {
+    border-radius: 8px;
+    padding: 10px 11px;
+    border: 1.5px solid #d2e2f2;
+    border-left: 5px solid var(--c);
+    background: #f7fbff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+  .lane-label strong {
+    font-size: 15px;
+    color: var(--c);
+  }
+  .lane-label span {
+    font: 600 12px Menlo, monospace;
+    color: #4a6b8c;
+  }
+
+  .cell {
+    background: #fafdff;
+    border: 1px dashed #d3e3f3;
+    border-radius: 8px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-height: 82px;
+  }
+  .cell.active {
+    background: var(--bg);
+    border: 1.5px solid var(--bd);
+  }
+  .cell.silent {
+    background: #f5f8fc;
+    border: 1px dashed #c8daec;
+    align-items: center;
+    text-align: center;
+    color: #5b7896;
+    font-size: 13px;
+  }
+  .step-tag {
+    display: inline-block;
+    align-self: flex-start;
+    font: 700 11.8px/1 Menlo, monospace;
+    padding: 3px 6px;
+    border-radius: 4px;
+    color: #ffffff;
+    background: var(--c);
+  }
+  .cell-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f2b46;
+    line-height: 1.3;
+  }
+  .cell-desc {
+    font-size: 12.8px;
+    color: #355370;
+    line-height: 1.35;
+  }
+  .cell-desc code {
+    font: 700 12px Menlo, monospace;
+    color: #10375c;
+  }
+
+  .legend {
+    margin-top: 14px;
+    padding-top: 11px;
+    border-top: 1.5px solid #e6eff8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    font-size: 13.5px;
+    color: #274766;
+  }
+  .legend-pills {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .lp {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f1f7fd;
+    border: 1px solid #cce0f4;
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 12.8px;
+    font-weight: 600;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">CONCURRENT EXECUTION TIMELINE · ONE BRAIN, TWO BODIES</div>
+      <h1>一脑双体并发时间轴：慢思考不锁节拍，滑落走反射，喊停可空中截断</h1>
+    </div>
+    <div class="subtitle">基于论文 Fig. 3 拆解 · 10 步异步链路</div>
+  </div>
+
+  <section class="board">
+    <div class="timeline-grid">
+      <div class="col-head corner">通路 / 阶段 →</div>
+      <div class="col-head">T1 · 指令接入与并发派发</div>
+      <div class="col-head">T2 · 异步推理与滑落反射</div>
+      <div class="col-head">T3 · 重抓完成与指导回流</div>
+      <div class="col-head">T4 · 放置途中突发打断</div>
+      <div class="col-head">T5 · 急停确认与记忆归档</div>
+
+      <!-- Hippocampus -->
+      <div class="lane-label" style="--c:#4338ca">
+        <strong>海马体</strong>
+        <span>Hippocampus · Z</span>
+      </div>
+      <div class="cell active" style="--c:#4338ca;--bg:#f5f5ff;--bd:#cbcbf5">
+        <span class="step-tag">① 检索记忆</span>
+        <div class="cell-title">按新事件向量召回 <code>m_i</code></div>
+        <div class="cell-desc">将历史指代与预置指令经 <code>Z</code> 注入快照</div>
+      </div>
+      <div class="cell silent"><span>待机（无新增归档）</span></div>
+      <div class="cell silent"><span>待机（保持指针有效）</span></div>
+      <div class="cell silent"><span>待机（监听任务完结）</span></div>
+      <div class="cell active" style="--c:#4338ca;--bg:#f5f5ff;--bd:#cbcbf5">
+        <span class="step-tag">⑩ 归档沉淀</span>
+        <div class="cell-title">压缩旧片段 <code>H_old → m</code></div>
+        <div class="cell-desc">保留未完成承诺与关键帧指针，跨体可查</div>
+      </div>
+
+      <!-- Cerebrum -->
+      <div class="lane-label" style="--c:#c2410c">
+        <strong>大脑慢思考</strong>
+        <span>Cerebrum · Z</span>
+      </div>
+      <div class="cell silent"><span>等待 <code>DEFER</code> 触发</span></div>
+      <div class="cell active" style="--c:#c2410c;--bg:#fff7f0;--bd:#f5cdb0">
+        <span class="step-tag">③ 后台长推演</span>
+        <div class="cell-title">在快照 <code>H_s</code> 上用预算 <code>β_s</code> 推理</div>
+        <div class="cell-desc">与小脑节拍完全并行，全程零阻塞</div>
+      </div>
+      <div class="cell active" style="--c:#c2410c;--bg:#fff7f0;--bd:#f5cdb0">
+        <span class="step-tag">⑥ 指导回流</span>
+        <div class="cell-title">写入指导 <code>z</code> 与 <code>(s, s')</code></div>
+        <div class="cell-desc">标注计算起止时间，供小脑判断是否过期</div>
+      </div>
+      <div class="cell silent"><span>无需重入（已有急停指令）</span></div>
+      <div class="cell silent"><span>空闲</span></div>
+
+      <!-- Cerebellum -->
+      <div class="lane-label" style="--c:#1565c0">
+        <strong>小脑主循环</strong>
+        <span>Cerebellum · Δ=1s</span>
+      </div>
+      <div class="cell active" style="--c:#1565c0;--bg:#f1f7fe;--bd:#b9d7f5">
+        <span class="step-tag">② 单拍三发</span>
+        <div class="cell-title">手机回复 + <code>grasp</code> + <code>DEFER</code></div>
+        <div class="cell-desc">同一 tick 动作集并发下发双体并请求慢思考</div>
+      </div>
+      <div class="cell active" style="--c:#1565c0;--bg:#f1f7fe;--bd:#b9d7f5">
+        <span class="step-tag">⑤ 持续节拍</span>
+        <div class="cell-title">大多拍输出 <code>∅</code>，见滑落发重试</div>
+        <div class="cell-desc">通过 <code>now(τ_k)</code> 感知在途时长，不抢话</div>
+      </div>
+      <div class="cell active" style="--c:#1565c0;--bg:#f1f7fe;--bd:#b9d7f5">
+        <span class="step-tag">⑦ 吸收指导</span>
+        <div class="cell-title">校验 <code>z</code> 仍有效，下发 <code>place</code></div>
+        <div class="cell-desc">由小脑统一出下行动作 <code>D</code>，大脑不越权</div>
+      </div>
+      <div class="cell active" style="--c:#1565c0;--bg:#f1f7fe;--bd:#b9d7f5">
+        <span class="step-tag">⑨ 立即截断</span>
+        <div class="cell-title">下一 tick 下发 <code>cancel(ι)</code></div>
+        <div class="cell-desc">实测中位急停 <code>942–1,050 ms</code>（同主机）</div>
+      </div>
+      <div class="cell active" style="--c:#1565c0;--bg:#f1f7fe;--bd:#b9d7f5">
+        <span class="step-tag">确认闭环</span>
+        <div class="cell-title">收到 <code>stopped</code> 后经手机回复</div>
+        <div class="cell-desc">后续空拍回归沉默 <code>∅</code></div>
+      </div>
+
+      <!-- Edge Bodies -->
+      <div class="lane-label" style="--c:#0f766e">
+        <strong>端侧双身体</strong>
+        <span>Phone + Arm · U/D</span>
+      </div>
+      <div class="cell active" style="--c:#0f766e;--bg:#eefaf7;--bd:#ade0d6">
+        <span class="step-tag">手机上行</span>
+        <div class="cell-title">用户语音转写经 <code>U</code> 送达</div>
+        <div class="cell-desc">机械臂随后接收 <code>grasp</code> 开始运动</div>
+      </div>
+      <div class="cell active" style="--c:#0f766e;--bg:#eefaf7;--bd:#ade0d6">
+        <span class="step-tag">④ 端侧反射</span>
+        <div class="cell-title">物体滑落触发本地反射</div>
+        <div class="cell-desc">毫秒级保护动作就地生效，异步经 <code>U</code> 上报</div>
+      </div>
+      <div class="cell active" style="--c:#0f766e;--bg:#eefaf7;--bd:#ade0d6">
+        <span class="step-tag">重抓完成</span>
+        <div class="cell-title">二次抓取成功，上报 <code>completed</code></div>
+        <div class="cell-desc">收到 <code>place</code> 后机械臂移向目标区</div>
+      </div>
+      <div class="cell active" style="--c:#0f766e;--bg:#eefaf7;--bd:#ade0d6">
+        <span class="step-tag">⑧ 突发喊停</span>
+        <div class="cell-title">手机上行「Stop」，臂仍在运动</div>
+        <div class="cell-desc">双通道全双工并行，无需等 <code>place</code> 返回</div>
+      </div>
+      <div class="cell active" style="--c:#0f766e;--bg:#eefaf7;--bd:#ade0d6">
+        <span class="step-tag">急停落定</span>
+        <div class="cell-title">机械臂中止释放，手机播报确认</div>
+        <div class="cell-desc">30/30 次试验全过；阻塞基线 <code>0/30</code></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-pills" style="flex-wrap:nowrap">
+        <span class="lp"><span class="dot" style="--c:#1565c0"></span>小脑（唯一写 D）</span>
+        <span class="lp"><span class="dot" style="--c:#c2410c"></span>大脑（慢思考 Z）</span>
+        <span class="lp"><span class="dot" style="--c:#4338ca"></span>海马体（记忆 Z）</span>
+        <span class="lp"><span class="dot" style="--c:#0f766e"></span>端侧双体（反射 + U）</span>
+      </div>
+      <span style="white-space:nowrap">关键差异：阻塞 Agent 在 <code>place</code> 返回前读不到 ⑧「Stop」</span>
+    </div>
+  </section>
+</main>
+</body>
+</html>

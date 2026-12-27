@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>BBM-0.1 论文 4.4 节：已实现 vs 简化实现 vs 仍属设计 审计表</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1180px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 15px/1.42 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1180px;
+    padding: 28px 34px 26px;
+    background: linear-gradient(155deg, #f8fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 16px;
+  }
+  .eyebrow {
+    font: 700 13px/1.2 Menlo, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  h1 {
+    font-size: 25px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    font: 600 13.5px Menlo, monospace;
+    color: #3f607d;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    align-items: stretch;
+  }
+  .col {
+    background: #ffffff;
+    border: 1.5px solid var(--bd);
+    border-top: 6px solid var(--c);
+    border-radius: 11px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.045);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .col-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid #eaf1f8;
+  }
+  .col-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--c);
+  }
+  .col-badge {
+    font: 700 12px/1 Menlo, monospace;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--c);
+    border: 1px solid var(--bd);
+  }
+  .group-label {
+    font: 700 12.2px/1 Menlo, monospace;
+    color: #4a6b8c;
+    letter-spacing: 0.06em;
+    margin-top: 2px;
+  }
+  ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  li {
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 13.4px;
+    color: #183654;
+    line-height: 1.36;
+  }
+  li strong {
+    color: #0f2b46;
+  }
+  li code {
+    font: 700 12.2px Menlo, monospace;
+    color: #10375c;
+  }
+
+  .summary-strip {
+    margin-top: 15px;
+    background: #10375c;
+    color: #eef6ff;
+    border-radius: 9px;
+    padding: 12px 18px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .metric {
+    border-left: 3px solid #5eead4;
+    padding-left: 11px;
+  }
+  .metric-val {
+    font: 700 18px/1.2 Menlo, monospace;
+    color: #7ee8e0;
+    margin-bottom: 3px;
+  }
+  .metric-lbl {
+    font-size: 12.6px;
+    color: #d6e9fb;
+    line-height: 1.3;
+  }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">IMPLEMENTATION AUDIT · PAPER SECTION 4.4 &amp; SECTION 6</div>
+      <h1>BBM-0.1 论文坦诚度拆解：哪些已跑通实验，哪些仍是纸面设计</h1>
+    </div>
+    <div class="subtitle">区分通稿宣传与 arXiv:2612.36600 实证边界</div>
+  </div>
+
+  <div class="cols">
+    <section class="col" style="--c:#0f766e;--bg:#f0faf8;--bd:#bfe5dd">
+      <div class="col-top">
+        <span class="col-title">已实现并实验验证</span>
+        <span class="col-badge">Implemented</span>
+      </div>
+      <div class="group-label">CLOUD BRAIN</div>
+      <ul>
+        <li><strong>单参数三通路共享：</strong><code>Qwen4-35B-A3B</code> + 单份 <code style="white-space:nowrap">rank-8 LoRA</code>（27.55M），前缀 KV 复用</li>
+        <li><strong>全双工事件流与 1s 节拍循环：</strong>仅小脑写下行 <code>D</code>，显式 <code>DEFER</code> 触发异步慢思考</li>
+        <li><strong>记忆检索与在途状态行：</strong>文本/图像检索回流与简版 <code>now(τ_k)</code></li>
+        <li><strong>两阶段极轻量训练：</strong>自蒸馏 SFT（53 min）+ SimPO 对齐（8 min）</li>
+      </ul>
+      <div class="group-label">EDGE BODY</div>
+      <ul>
+        <li><strong>模拟手机 + MuJoCo 双构型臂：</strong>热插拔替换，含接触急停先天反射</li>
+        <li><strong>闲时 2D 偏置自学习：</strong>两点高斯平滑梯度上升，144 次执行提效</li>
+      </ul>
+    </section>
+
+    <section class="col" style="--c:#b27818;--bg:#fffaf0;--bd:#f2d8a7">
+      <div class="col-top">
+        <span class="col-title">简化实现 / 有实测局限</span>
+        <span class="col-badge">Simplified</span>
+      </div>
+      <div class="group-label">CLOUD BRAIN</div>
+      <ul>
+        <li><strong>文本解码 + 事后解析：</strong>时间与动作均走纯文本编码，非法动作事后拦截而非受限解码</li>
+        <li><strong>慢思考与记忆未单独微调：</strong>沿用 35B 底座原生推理能力；消融显示当前任务未考到慢思考</li>
+        <li><strong>同主机无网延测速：</strong>4×3090 单机运行，延迟不含跨网 RTT 与慢思考抢卡排队</li>
+      </ul>
+      <div class="group-label">EDGE BODY</div>
+      <ul>
+        <li><strong>纯仿真与固定脚本：</strong>仅测单一元部件 2 维位姿偏置，未与常规手眼标定基线对比</li>
+        <li><strong>沉默误触发仍偏高：</strong>1.6%/tick 折合 1s 节拍约 <code>58 次/小时</code>，暂未与竞品同题评测</li>
+      </ul>
+    </section>
+
+    <section class="col" style="--c:#4338ca;--bg:#f5f5ff;--bd:#cdcef5">
+      <div class="col-top">
+        <span class="col-title">仍处论文设计阶段</span>
+        <span class="col-badge">Design Only</span>
+      </div>
+      <div class="group-label">CLOUD BRAIN</div>
+      <ul>
+        <li><strong>物理时间 RoPE 与指针动作头：</strong>结构化时间注意力与无词表限制动作输出头</li>
+        <li><strong>直接监督大脑/海马体通路：</strong>公式 (1) 第二项联合训练、闭环自采轨迹训练</li>
+        <li><strong>中断时钟与上行门控：</strong>事件驱动提前拉拍、跨体评价回传与幂等受理</li>
+      </ul>
+      <div class="group-label">EDGE BODY</div>
+      <ul>
+        <li><strong>元训练类先验 ψ 与快适应 ϕ_c：</strong>每步递推最小二乘在线动力学追踪</li>
+        <li><strong>习得预警反射 ĝ 与残差护栏 ε：</strong>真机物理部署、跨体空间坐标系对齐与急停联动</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="summary-strip">
+    <div class="metric">
+      <div class="metric-val">61 min</div>
+      <div class="metric-lbl">总训练耗时（2×4090 跑 53m + 1×4090 跑 8m，零机械臂数据）</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val">625 / 843 ms</div>
+      <div class="metric-lbl">小脑 1 tick/s 中位 / p95 延迟（420/450 准时，不含网延）</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val">30 / 30</div>
+      <div class="metric-lbl">空中急停 &amp; 预指令全过（同权重阻塞 ReAct 基线 0 / 30）</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val">64.6% → 99.7%</div>
+      <div class="metric-lbl">新场景端侧 144 次自学习抓取成功率（放置 25.4% → 98.1%）</div>
+    </div>
+  </div>
+</main>
+</body>
+</html>
