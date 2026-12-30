@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>ExecDroid 端云协同架构与五阶段生命周期</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1120px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 16px/1.45 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1120px;
+    padding: 30px 34px 28px;
+    background: linear-gradient(155deg, #f9fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .eyebrow {
+    font: 700 13.5px/1.2 Menlo, Monaco, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 26px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: #0f2b46;
+  }
+  .subtitle {
+    font: 600 14px/1.2 Menlo, Monaco, monospace;
+    color: #3f607d;
+    white-space: nowrap;
+  }
+
+  .entry-bar {
+    display: grid;
+    grid-template-columns: 215px 34px 1fr;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .query-box {
+    background: #10375c;
+    color: #f0f7ff;
+    border-radius: 10px;
+    padding: 15px 16px;
+    box-shadow: 0 6px 16px rgba(16, 55, 92, 0.14);
+  }
+  .query-tag {
+    font: 700 12px/1 Menlo, monospace;
+    color: #7ee8e0;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .query-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .query-sub {
+    font-size: 14px;
+    color: #cfe4f9;
+  }
+
+  .retriever-card {
+    background: #ffffff;
+    border: 1.8px solid #b5d2ee;
+    border-left: 6px solid #1565c0;
+    border-radius: 11px;
+    padding: 14px 18px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.05);
+  }
+  .step-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .step-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f2b46;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--c, #1565c0);
+    color: #ffffff;
+    font: 700 14px/1 Menlo, monospace;
+    flex-shrink: 0;
+  }
+  .pill {
+    font: 700 12.8px/1 Menlo, monospace;
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: #eaf3fc;
+    color: #1565c0;
+    border: 1px solid #c3dcf4;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pill.teal {
+    background: #e8f8f5;
+    color: #0f766e;
+    border-color: #b4e4db;
+  }
+  .pill.amber {
+    background: #fff7e8;
+    color: #a6670c;
+    border-color: #efd29c;
+  }
+  .pill.indigo {
+    background: #eef0ff;
+    color: #4338ca;
+    border-color: #c8cdf8;
+  }
+
+  .pipe-3 {
+    display: grid;
+    grid-template-columns: 1fr 22px 1fr 22px 1.25fr;
+    align-items: center;
+  }
+  .mini-stage {
+    background: #f5f9fe;
+    border: 1px solid #cfe2f5;
+    border-radius: 7px;
+    padding: 8px 11px;
+  }
+  .mini-stage strong {
+    display: block;
+    font-size: 14.5px;
+    color: #0f2b46;
+    margin-bottom: 2px;
+  }
+  .mini-stage span {
+    display: block;
+    font-size: 13.5px;
+    color: #3a5a78;
+  }
+  .mini-stage code {
+    font: 700 13px Menlo, monospace;
+    color: #1565c0;
+  }
+
+  .branch-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 0 0 12px;
+  }
+  .branch-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+  .branch-miss {
+    background: #fff7e8;
+    border: 1.5px solid #eccb8d;
+    color: #8f5708;
+  }
+  .branch-hit {
+    background: #e8f8f5;
+    border: 1.5px solid #9bdccf;
+    color: #0c5e56;
+  }
+  .branch-chip code {
+    font: 700 13.5px Menlo, monospace;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+  .zone {
+    background: #ffffff;
+    border: 1.8px solid var(--bd);
+    border-top: 6px solid var(--c);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .zone-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid #e7f0f8;
+  }
+  .zone-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--c);
+    white-space: nowrap;
+  }
+
+  .card {
+    background: var(--bg, #f6fafe);
+    border: 1.2px solid var(--cbd, #d1e2f2);
+    border-left: 5px solid var(--cc, #1565c0);
+    border-radius: 9px;
+    padding: 12px 14px;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+  .card-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #0f2b46;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+  .card p {
+    font-size: 14.5px;
+    color: #244361;
+    line-height: 1.46;
+  }
+  .card code {
+    font: 700 13.2px Menlo, monospace;
+    color: #10375c;
+    background: rgba(21, 101, 192, 0.08);
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  .v-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #416281;
+  }
+
+  .bottom-grid {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 1.18fr 1fr;
+    gap: 20px;
+  }
+  .library-box {
+    background: #10375c;
+    color: #eef6ff;
+    border-radius: 11px;
+    padding: 15px 18px;
+  }
+  .lib-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 11px;
+  }
+  .lib-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+  .lib-formula {
+    font: 700 13px Menlo, monospace;
+    color: #7ee8e0;
+    white-space: nowrap;
+  }
+  .artifact-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .artifact {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(186, 224, 255, 0.28);
+    border-radius: 7px;
+    padding: 9px 10px;
+  }
+  .artifact code {
+    display: block;
+    font: 700 13.2px Menlo, monospace;
+    color: #8df2e8;
+    margin-bottom: 4px;
+    white-space: nowrap;
+  }
+  .artifact span {
+    display: block;
+    font-size: 13.2px;
+    color: #dbeafb;
+    line-height: 1.38;
+  }
+
+  .evo-box {
+    background: #ffffff;
+    border: 1.8px solid #c9ccf7;
+    border-left: 6px solid #4338ca;
+    border-radius: 11px;
+    padding: 15px 17px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .evo-box p {
+    font-size: 14.5px;
+    color: #244361;
+    line-height: 1.46;
+  }
+  .evo-box code {
+    font: 700 13.2px Menlo, monospace;
+    color: #3730a3;
+    background: #eef0ff;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .arrow-svg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">EXECDROID ARCHITECTURE · DEVICE-CLOUD COLLABORATIVE LIFECYCLE</div>
+      <h1>ExecDroid 端云协同架构：把一次性云端探索编译为端侧可复用程序</h1>
+    </div>
+    <div class="subtitle">arXiv:2612.36465 · AAAI-27</div>
+  </div>
+
+  <section class="entry-bar">
+    <div class="query-box">
+      <div class="query-tag">USER REQUEST</div>
+      <div class="query-title">用户任务指令 q</div>
+      <div class="query-sub">如「删掉三笔指定开销」</div>
+    </div>
+
+    <div class="arrow-svg">
+      <svg width="28" height="22" viewBox="0 0 28 22"><path d="M2 11 H22 M16 5 L23 11 L16 17" stroke="#1565c0" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div class="retriever-card">
+      <div class="step-head">
+        <div class="step-title"><span class="num" style="--c:#1565c0">1</span>分级路由检索 Retriever</div>
+        <span class="pill">S(q, L) ∈ {(Π*, θ*), ⊥} · 覆盖任务准确率 &gt; 95%</span>
+      </div>
+      <div class="pipe-3">
+        <div class="mini-stage">
+          <strong>关键词符号粗筛</strong>
+          <span>按 App / 实体过滤候选</span>
+        </div>
+        <div class="arrow-svg">
+          <svg width="18" height="16" viewBox="0 0 18 16"><path d="M2 8 H14 M10 4 L15 8 L10 12" stroke="#4a6b8c" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <div class="mini-stage">
+          <strong>语义向量精排</strong>
+          <span>嵌入检索返回 Top-k</span>
+        </div>
+        <div class="arrow-svg">
+          <svg width="18" height="16" viewBox="0 0 18 16"><path d="M2 8 H14 M10 4 L15 8 L10 12" stroke="#4a6b8c" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <div class="mini-stage">
+          <strong>严格选择与填参</strong>
+          <span>支持 <code>2B</code> 小模型抽参数 <code>θ*</code></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="branch-row">
+    <div class="branch-chip branch-miss">
+      <span>▼ 未命中 AEP（返回 <code>⊥</code>）→ 走云端慢路径</span>
+      <span>冷启动 / 未知任务</span>
+    </div>
+    <div class="branch-chip branch-hit">
+      <span>▼ 命中程序（返回 <code>(Π*, θ*)</code>）→ 走端侧快路径</span>
+      <span>单次仅耗 ~659 tokens</span>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <section class="zone" style="--c:#b27818;--bd:#ebd19e">
+      <div class="zone-label">
+        <span class="zone-name">云端慢路径：探索与编译</span>
+        <span class="pill amber">Qwen3.6-Plus · 非关键路径编译</span>
+      </div>
+
+      <div class="card" style="--bg:#fffaf0;--cbd:#eed7a8;--cc:#b27818">
+        <div class="card-top">
+          <div class="card-title"><span class="num" style="--c:#b27818">2</span>云端探索器 Explorer</div>
+          <span class="pill amber">ReAct · 374s / 258K tok</span>
+        </div>
+        <p>逐步看图与无障碍树完成新任务，落盘轨迹 <code>τ = (q, (o_t, g_t, a_t))</code>，作为后续程序编译的经验原材料。</p>
+      </div>
+
+      <div class="v-arrow">
+        <svg width="20" height="22" viewBox="0 0 20 22"><path d="M10 2 V18 M4 12 L10 19 L16 12" stroke="#b27818" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>后台异步触发，不阻塞当前用户响应</span>
+      </div>
+
+      <div class="card" style="--bg:#fffaf0;--cbd:#eed7a8;--cc:#c25e00">
+        <div class="card-top">
+          <div class="card-title"><span class="num" style="--c:#c25e00">3</span>异步编译器 Async Compiler</div>
+          <span class="pill amber">均值 24s / 14K tok</span>
+        </div>
+        <p>抽离泛化参数 <code>Θ</code>、返回值 <code>R</code> 与起止屏幕条件 <code>C_pre / C_post</code>，将动作序列重构为带分支与循环的 <strong>Python 生成器</strong>写入程序库。</p>
+      </div>
+    </section>
+
+    <section class="zone" style="--c:#0f766e;--bd:#addfd7">
+      <div class="zone-label">
+        <span class="zone-name">端侧快路径：反射执行</span>
+        <span class="pill teal">零步级 MLLM · 62s / 659 tok</span>
+      </div>
+
+      <div class="card" style="--bg:#f0faf8;--cbd:#bce5dd;--cc:#0f766e">
+        <div class="card-top">
+          <div class="card-title"><span class="num" style="--c:#0f766e">4</span>端侧执行器 Reflexive Executor</div>
+          <span class="pill teal">Termux + Wireless ADB</span>
+        </div>
+        <p>先验 <code>C_pre</code>（相似度 ≥ 0.7）；再逐拍运行生成器 <code>a_t = E(P*, θ*, o_t, s_t)</code>，借无障碍树与本地嵌入动态定位、局部滑动探索，最后验 <code>C_post</code>。</p>
+      </div>
+
+      <div class="v-arrow">
+        <svg width="20" height="22" viewBox="0 0 20 22"><path d="M10 2 V18 M4 12 L10 19 L16 12" stroke="#0f766e" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>输出执行结果、终态快照或报错日志</span>
+      </div>
+
+      <div class="card" style="--bg:#f0faf8;--cbd:#bce5dd;--cc:#0d9488">
+        <div class="card-top">
+          <div class="card-title">终态核验 Reflector</div>
+          <span class="pill teal">成功返回 / 失败转交进化</span>
+        </div>
+        <p>校验任务终态是否达成（评测由 AndroidWorld <code>is_successful</code> 担任）。通过则返回结果；失败则打包现场上下文转交云端恢复。</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="bottom-grid">
+    <section class="library-box">
+      <div class="lib-head">
+        <span class="lib-title">AEP 程序库 L（磁盘映射）</span>
+        <span class="lib-formula">Π_i = (P, Θ, R, C_pre, C_post)</span>
+      </div>
+      <div class="artifact-row">
+        <div class="artifact">
+          <code>script_path (.py)</code>
+          <span>参数化 Python 生成器，含分支与重试循环</span>
+        </div>
+        <div class="artifact">
+          <code>aep.json</code>
+          <span>任务描述、类型化参数 Θ、返回值与标签</span>
+        </div>
+        <div class="artifact">
+          <code>condition.json</code>
+          <span>独立抽取的起止界面 C_pre 与 C_post</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="evo-box">
+      <div class="step-head" style="margin-bottom:4px">
+        <div class="step-title"><span class="num" style="--c:#4338ca">5</span>错误驱动持续进化 Evolution</div>
+        <span class="pill indigo">SR 79.3% → 88.8%</span>
+      </div>
+      <p>端侧失败时交接当前界面、历史与报错给云端 Explorer 续跑出纠正轨迹 <code>τ_corr</code>，后台重编译 <code>Π'_i = I(Π_i, τ_corr)</code> 并原地替换旧程序，修复过拟合参数与缺失循环。</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>可执行 GUI 路线对比与 ExecDroid 工程落地边界审计</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1120px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 15.5px/1.42 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1120px;
+    padding: 30px 34px 28px;
+    background: linear-gradient(155deg, #f9fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .eyebrow {
+    font: 700 13.5px/1.2 Menlo, Monaco, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 25.5px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    font: 600 13.5px/1.2 Menlo, Monaco, monospace;
+    color: #3f607d;
+    white-space: nowrap;
+  }
+
+  .matrix-panel {
+    background: #ffffff;
+    border: 1.6px solid #c5dcf1;
+    border-radius: 12px;
+    padding: 15px 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.045);
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 9px;
+    margin-bottom: 10px;
+    border-bottom: 1.5px solid #e8f0f8;
+  }
+  .panel-title {
+    font-size: 17.5px;
+    font-weight: 700;
+    color: #0f2b46;
+  }
+  .pill {
+    font: 700 12.5px/1 Menlo, monospace;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: #eaf3fc;
+    color: #1565c0;
+    border: 1px solid #c3dcf4;
+    white-space: nowrap;
+  }
+
+  table.cmp {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14.5px;
+  }
+  table.cmp th {
+    text-align: left;
+    padding: 8px 10px;
+    background: #f5f9fe;
+    color: #3c5c7a;
+    font-size: 13.5px;
+    border-bottom: 1.5px solid #d5e4f3;
+  }
+  table.cmp td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #eaf1f8;
+    color: #183654;
+    vertical-align: middle;
+  }
+  table.cmp tr.hl td {
+    background: #edf9f6;
+    color: #0c4d46;
+    font-weight: 600;
+  }
+  .tag-ok {
+    display: inline-block;
+    font: 700 12.5px/1 Menlo, monospace;
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: #d8f5ef;
+    color: #0b5a53;
+    border: 1px solid #96dad0;
+    white-space: nowrap;
+  }
+  .tag-warn {
+    display: inline-block;
+    font: 700 12.5px/1 Menlo, monospace;
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: #fff5e0;
+    color: #9a5d07;
+    border: 1px solid #efd096;
+    white-space: nowrap;
+  }
+  .tag-muted {
+    display: inline-block;
+    font: 700 12.5px/1 Menlo, monospace;
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: #edf2f8;
+    color: #3f5d7a;
+    border: 1px solid #cddae8;
+    white-space: nowrap;
+  }
+
+  .audit-cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+  .col {
+    background: #ffffff;
+    border: 1.6px solid var(--bd);
+    border-top: 6px solid var(--c);
+    border-radius: 12px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.045);
+  }
+  .col-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid #eaf1f8;
+  }
+  .col-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--c);
+  }
+  .col-badge {
+    font: 700 12px/1 Menlo, monospace;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--c);
+    border: 1px solid var(--bd);
+  }
+  ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  li {
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 14px;
+    color: #183654;
+    line-height: 1.42;
+  }
+  li strong { color: #0f2b46; }
+  li code {
+    font: 700 12.8px Menlo, monospace;
+    color: #10375c;
+  }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">PARADIGM POSITIONING &amp; PRODUCTION REALITY CHECK</div>
+      <h1>四条可执行 GUI 路线对比与 ExecDroid 的工程落地边界审计</h1>
+    </div>
+    <div class="subtitle">Table 7 &amp; Appendices B, E–H</div>
+  </div>
+
+  <section class="matrix-panel">
+    <div class="panel-head">
+      <span class="panel-title">可执行表示（Executable Representations）四路线机制对照</span>
+      <span class="pill">按正常复用阶段（不含异常恢复）比较</span>
+    </div>
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th style="width:135px">系统</th>
+          <th style="width:190px">核心复用载体</th>
+          <th style="width:220px">控制流表达能力</th>
+          <th style="width:155px">程序生成时机</th>
+          <th>正常执行期的模型介入</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>SkillDroid</strong></td>
+          <td>参数化技能模板</td>
+          <td>动作序列 + 条件跳步</td>
+          <td><span class="tag-ok">编译后复用</span></td>
+          <td>无步级推理（遇偏移依赖回退）</td>
+        </tr>
+        <tr>
+          <td><strong>ActionEngine</strong></td>
+          <td>应用级状态机图 SMG</td>
+          <td>含运行时分支的合成程序</td>
+          <td><span class="tag-warn">按请求实时合成</span></td>
+          <td>无步级推理，但每请求需 MLLM 写代码</td>
+        </tr>
+        <tr>
+          <td><strong>AgentProg</strong></td>
+          <td>语义任务程序</td>
+          <td>显式语义变量与控制流</td>
+          <td><span class="tag-muted">按任务生成</span></td>
+          <td>需在线 LLM 生成动作并更新程序计数器</td>
+        </tr>
+        <tr class="hl">
+          <td><strong>ExecDroid</strong></td>
+          <td>持久化任务级 AEP</td>
+          <td>显式状态驱动分支与循环</td>
+          <td><span class="tag-ok">后台编译持久化</span></td>
+          <td>零步级 MLLM（仅检索填参一次调用）</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="audit-cols">
+    <section class="col" style="--c:#0f766e;--bg:#f0faf8;--bd:#b6e3db">
+      <div class="col-top">
+        <span class="col-title">论文实证已跑通</span>
+        <span class="col-badge">Verified</span>
+      </div>
+      <ul>
+        <li><strong>摊销回本极快：</strong>哪怕发生 1 次完整失败恢复（<code>f=1</code>），仅需 <strong>1 次成功复用</strong>即可净省 ~202s 与 ~229K tok</li>
+        <li><strong>解耦推理与执行：</strong><code>Qwen3-VL-2B</code> 仅做路由抽参即可保住 <strong>81.3%</strong> 成功率，运行期极轻</li>
+        <li><strong>真机执行器可跑：</strong>Redmi K50 Ultra（Termux + 无线 ADB）实测 20 任务，单核 CPU ≈ <code>75%</code>、RSS ≈ <code>1.2 GB</code></li>
+      </ul>
+    </section>
+
+    <section class="col" style="--c:#b27818;--bg:#fffaf0;--bd:#efd4a3">
+      <div class="col-top">
+        <span class="col-title">评测口径隐含前提</span>
+        <span class="col-badge">Caveats</span>
+      </div>
+      <ul>
+        <li><strong>Reflector 为评测神谕：</strong>附录 B.3 注明终态核验直接由 AndroidWorld <code>is_successful</code> 担任，真实场景并无上帝视角</li>
+        <li><strong>覆盖率上限受制于云端：</strong>DroidRun 仅覆盖 106/116（<code>91.4%</code>）模板，未覆盖的 10 个任务永远无法内化</li>
+        <li><strong>端侧实测不含检索模型：</strong>1.2 GB 仅是执行器进程；2B/8B 检索模型仍在外部 NVIDIA L40 GPU 上评估</li>
+      </ul>
+    </section>
+
+    <section class="col" style="--c:#c53030;--bg:#fff5f5;--bd:#f0bcbc">
+      <div class="col-top">
+        <span class="col-title">生产落地待补短板</span>
+        <span class="col-badge">Prod Gaps</span>
+      </div>
+      <ul>
+        <li><strong>无障碍树强依赖：</strong>AndroidWorld 为干净开源 App；商业 App 的自绘视图、WebView 与动态混淆会直接击穿定位</li>
+        <li><strong>本地感知与状态天花板：</strong>图像 OCR（如食谱识别）与跨多屏去重仍会失败，单靠重编译无法解决</li>
+        <li><strong>版本漂移与组合缺失：</strong>尚未系统评测大版本 UI 改版后的重编译成本，也尚不支持多 AEP 自动组合</li>
+      </ul>
+    </section>
+  </div>
+</main>
+</body>
+</html>
