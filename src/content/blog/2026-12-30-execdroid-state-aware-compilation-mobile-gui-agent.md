@@ -75,9 +75,9 @@ ExecDroid 选择把“经验复用”再往前推一步：**在后台把探索�
 
 ExecDroid 把整个系统切成了**云端慢路径**（探索与编译）和**端侧快路径**（状态感知执行）两条线，由五个模块串成一个循环：
 
-![ExecDroid 端云协同架构与五阶段生命周期：分级 Retriever 将请求路由至云端 Explorer 探索加后台异步编译，或端侧 Reflexive Executor 零步级 MLLM 执行，失败上下文经 Reflector 回流触发异步重编译进化](/images/execdroid/01-execdroid-architecture-lifecycle.png)
+![论文原图 Fig. 2：ExecDroid 端云协同总体架构，包含 1 分级 Retriever、2 云端 Explorer 与交互轨迹库、3 异步编译器 Asynchronous Compiler、AEP Management 存储层、4 端侧 Reflexive Executor（前置校验、执行引擎、后置校验）以及 5 Reflector 失败回流进化链路](/images/execdroid/paper-fig2-execdroid-overview.png)
 
-*图 1：ExecDroid 总体架构与五阶段工作流。重点看三条线：顶部 Retriever 决定走左路还是右路；左下角异步编译器运行在主链路之外，把轨迹转成磁盘上的三类 AEP 文件；底部 Stage 5 把端侧执行失败转化成新经验，驱动原地重编译。*
+*图 1（论文 Fig. 2 原图）：ExecDroid 总体架构与五阶段工作流。重点看三条线：顶部 Retriever 决定走左路（Explorer）还是右路（Executor）；底部 Asynchronous Compiler 在后台把轨迹转成代码、元数据与向量写入 AEP Management；右侧红色虚线把执行失败和错误日志回传云端，触发续跑与重编译。*
 
 ### 2.1 分级路由检索：宁可漏选，绝不硬套
 
@@ -111,6 +111,10 @@ $$\tau = \Big(q,\; (o_t, g_t, a_t)_{t=1}^{T}\Big), \qquad o_t = \langle v_t, u_t
 任务结束后，**Asynchronous Compiler（阶段 3）** 在后台异步启动，不阻塞用户当前交互。论文把编译内化写成五元组映射：
 
 $$\Pi_i = \mathcal{I}(\tau) = (\mathcal{P}, \Theta, R, C_{\text{pre}}, C_{\text{post}})$$
+
+![论文原图 Fig. 3：ExecDroid 异步编译内化流程，输入轨迹中的动作队列、任务计划、屏幕截图与 UI 控件信息，经 LLM 提取工作流程序 P 与参数/返回值定义 Θ、R，经文本与多模态嵌入模型提取索引向量与起止屏幕条件 C_pre、C_post，组装为可复用 AEP](/images/execdroid/paper-fig3-async-internalization.png)
+
+*图 2（论文 Fig. 3 原图）：异步内化管线细节。左侧四个输入盒来自一次成功轨迹，右侧上半部分由 LLM 和文本嵌入模型生成代码、元数据与检索向量，右下角独立结合截图和 UI 树经多模态嵌入生成起止条件 $C_{\text{pre}}, C_{\text{post}}$。*
 
 论文好的一点是没停留在数学符号上，附录 B.1（Table 3）直接给出了这个五元组在实现里对应的真实磁盘文件：
 
@@ -149,9 +153,9 @@ Strict Rules:
 
 很多自动化框架一提“编译成脚本”，工程师的第一反应都是“脆皮 RPA”：换个参数、列表多两行、弹窗慢半秒，脚本就按死坐标点歪了。ExecDroid 之所以在论文里把执行器命名为 **Reflexive Executor（反射执行器）**，核心就是把“死脚本回放”改造成了一套**每步都挂钩实时 UI 反馈的协程闭环**。
 
-![传统开环轨迹回放与 ExecDroid Python 生成器状态感知闭环对比：左侧固定坐标回放在列表偏移时直接失败（SR 14.7%），右侧通过前置门控、yield/send 协程握手、无障碍树加本地嵌入动态定位以及受控局部滑动实现零 MLLM 闭环执行](/images/execdroid/02-aep-generator-closed-loop.png)
+![论文原图 Fig. 4：左侧为传统开环流程回放，因目标元素偏移报 Element not Found 仍盲目执行后续点击导致 Task Failed；右侧为 ExecDroid 状态感知反射执行，经过前置校验、逐步观测与动作闭环交互、局部下滑探索、后置校验与 Reflector 核验，异常时交由云端 MLLM 故障恢复并驱动异步编译器进化](/images/execdroid/paper-fig4-replay-vs-reflexive.png)
 
-*图 2：开环回放（左）与 ExecDroid 协程闭环（右）的机制差异。重点看中间双向箭头：AEP 脚本自己不直接操作 ADB，而是通过 `yield` 交出抽象意图，等执行器完成动态定位与操作后，再把结构化反馈 `.send()` 回脚本里决定下一步分支。*
+*图 3（论文 Fig. 4 原图）：开环回放（左）与 ExecDroid 状态感知反射执行（右）对照。重点看右侧 `Execution Engine` 与 `Device` 之间来回往复的 $(o_i, s_i) \leftrightarrow a_i$ 握手——目标不在当前屏时触发局部下滑探索（`swipe down to find target`），失败时沿底部红色虚线把现场与 `error logs` 交接给云端 MLLM 续跑并重编译。*
 
 ### 3.1 `yield` / `.send()` 协程协议与动态控件定位
 
@@ -168,7 +172,11 @@ Strict Rules:
 
 ### 3.2 两个 AndroidWorld 真实例子：跨 App 过滤与动态列表删除
 
-光看抽象框架容易觉得平平无奇，看一眼附录 C 给出的两个 AndroidWorld 真实 AEP 代码摘录，就能直观感受到它和固定模板的代差。
+光看抽象框架容易觉得平平无奇，看一眼附录 C 给出的两个 AndroidWorld 真实 AEP 执行轨迹（Fig. 7）和对应生成器代码摘录，就能直观感受到它和固定模板的代差。
+
+![论文原图 Fig. 7：AndroidWorld 两个参数化 AEP 端侧执行案例——(a) RecipeAddMultipleRecipesFromMarkor2 跨 Markor 与 Broccoli 筛选并循环录入多份食谱；(b) ExpenseDeleteMultiple2 在 Pro Expense 动态列表里分搜索阶段与删除阶段翻页定位并删除多笔指定开销](/images/execdroid/paper-fig7-execution-cases.png)
+
+*图 4（论文 Fig. 7 原图）：两个真实 AndroidWorld 任务的端侧执行轨迹截图。(a) 从 Markor 读取动态文本后跨应用循环录入 Broccoli；(b) 用虚线框明确标出 Pro Expense 中的 `Search Phase`（翻页查找）与 `Delete Phase`（进详情页删除确认）。*
 
 **案例 1：`RecipeAddMultipleRecipesFromMarkor2`（跨 App 动态读取、解析过滤与批量录入）**。任务要求先打开笔记应用 Markor 读 `recipes.txt`，按用户给定的准备时间条件筛选出符合要求的食谱，再逐条切到 Broccoli 应用里新建、滚屏填完隐藏字段并保存。由于文件内容和符合条件的食谱数量每次运行都是随机生成的，固定动作序列根本没法写死循环次数。ExecDroid 编译出的生成器先 `read` 出全文，用本地 Python 逻辑完成解析过滤，再进 `for recipe in recipes:` 动态填表（摘自附录 C.1 Fig. 8–9）：
 
@@ -223,7 +231,11 @@ ExecDroid 的解法是把失败当成增量编译信号（阶段 5）：当端�
 
 $$\Pi'_i = \mathcal{I}(\Pi_i, \tau_{\text{corr}}), \qquad \mathcal{L} \leftarrow (\mathcal{L} \setminus \{\Pi_i\}) \cup \{\Pi'_i\}$$
 
-附录 I.3 的进化 Prompt 同样拆成了“规范修补 + 代码修补”两步，且反复强调 **Preserve Working Code（只改出问题的字段和代码段，不动原本能跑通的部分）**。这套机制在 AndroidWorld 上把初始 AEP 库的成功任务数从 **92 个（79.3%）** 抬到了 **103 个（88.8%）**，净涨 11 个任务，并在第 3–5 轮参数重采样中一直稳在 88.8%（Fig. 12）。
+附录 I.3 的进化 Prompt 同样拆成了“规范修补 + 代码修补”两步，且反复强调 **Preserve Working Code（只改出问题的字段和代码段，不动原本能跑通的部分）**。这套机制在 AndroidWorld 上把初始 AEP 库的成功任务数从 **92 个（79.3%）** 抬到了 **103 个（88.8%）**，净涨 11 个任务，并在第 3–5 轮参数重采样中一直稳在 88.8%（见下图 Fig. 12，红线在第 3 轮拉平收敛，而纯 ReAct 的蓝线在各轮间持续小幅波动）：
+
+![论文原图 Fig. 12：AndroidWorld 连续五轮参数重采样评测的成功率变化曲线，展示 DroidRun、ActionEngine、SkillDroid 与 ExecDroid 在失败驱动经验更新下的进化趋势与稳定性](/images/execdroid/paper-fig12-continual-evolution.png)
+
+*图 5（论文 Fig. 12 原图）：五轮随机重采样评测曲线。ExecDroid（红线）经前两轮失败重编译从 79.3% 抬升至 88.8%，随后在第 3–5 轮保持平稳；DroidRun（蓝线）则因每轮重新推理存在波动。*
 
 ---
 
@@ -231,34 +243,44 @@ $$\Pi'_i = \mathcal{I}(\Pi_i, \tau_{\text{corr}}), \qquad \mathcal{L} \leftarrow
 
 实验跑在 **AndroidWorld**（20 个真实开源 Android 应用、116 个动态参数化任务模板）上，环境是 Pixel 6 配置的 Android 13 模拟器（4 CPU / 8 GB RAM）。云端 MLLM 为 `Qwen3.6-Plus`，用于测试模型缩放的本地轻模型是跑在单卡 NVIDIA L40 GPU 上的 `Qwen3-VL-8B` 和 `Qwen3-VL-2B`。所有复用经验的方法拿到的是**同一批初始成功轨迹**，且评测时随机生成的任务参数与采集轨迹时的参数完全不相交，用来测泛化能力。
 
-![AndroidWorld 核心实验全景：顶部汇总四项关键收益，中左为六种范式成功率对比，中右为云端大模型到 8B/2B 的模型缩放抗衰表，底部为从完整 ExecDroid 88.8% 逐层剥离至原始轨迹回放 14.7% 的消融阶梯](/images/execdroid/03-androidworld-eval-and-scaling.png)
-
-*图 3：AndroidWorld 实测全景图（汇总 Table 1、Table 2、Table 5 与 Fig. 5–6）。阅读重点：B 表中 `Qwen3-VL-2B` 一列除纯模板外其余基线全军覆没，只有 ExecDroid 守在 `81.3%`；C 图则清楚交代了 Hard 任务高度依赖错误进化与反射执行。*
-
 ### 4.1 主结果与必须看清的评测口径
 
-先看主表（综合 Table 1、Table 4、Table 5 与正文第 7 页效率对比）：
+先看成功率主表（综合 Table 1、Table 4、Table 5 与正文第 7 页效率对比）：
 
 | 方法 | 技术范式 | 最高 SR | 复用耗时 | 复用 Token | 关键口径说明（App. D & G） |
 | --- | --- | ---: | ---: | ---: | --- |
 | `DroidRun` | 纯 ReAct | **91.4%** | 374 s | 258K | 无复用，同时为初始轨迹来源（覆盖 106/116） |
-| `CodexSkill` | Skill 引导 | 89.7% | ~340 s* | ~200K+* | `Skill.md` 仅作提示，每步仍调 MLLM |
+| `CodexSkill` | Skill 引导 | 89.7% | ~290 s* | ~200K+* | `Skill.md` 仅作提示，每步仍调 MLLM |
 | **`ExecDroid`** | **AEP 反射** | **88.8%** | **62 s** | **659** | 103/116 独立完成；覆盖模板内达 **97.2%** |
-| `AMEM` | 记忆 ReAct | 87.9% | ~350 s* | ~200K+* | 检索轨迹入上下文，每步仍调 MLLM |
+| `AMEM` | 记忆 ReAct | 87.9% | ~335 s* | ~200K+* | 检索轨迹入上下文，每步仍调 MLLM |
 | `ActionEngine` | 实时合成 | 81.9% | 约 +40%* | 约 55×* | 轨迹子图复现版，保留每请求代码合成 |
 | `SkillDroid` | 模板回放 | 39.7% | 最低量级 | 最低量级 | **关闭 LLM 回退**的纯模板测试 |
 
-*\*注：CodexSkill 与 AMEM 的耗时与 Token 量级读自论文 Fig. 5 / Fig. 11；ActionEngine 因无开源实现，作者复现时直接把历史轨迹当任务子图、跳过全量 SMG 构建与在线子图搜索，正文仅报 ExecDroid 较其降幅（耗时降 `28.7%`、Token 降 `98.2%`），表内相对倍数据此换算。*
+*\*注：CodexSkill 与 AMEM 的耗时与 Token 量级读自论文 Fig. 5；ActionEngine 因无开源实现，作者复现时直接把历史轨迹当任务子图、跳过全量 SMG 构建与在线子图搜索，正文仅报 ExecDroid 较其降幅（耗时降 `28.7%`、Token 降 `98.2%`），表内相对倍数据此换算。*
 
-读这张表时，有三个口径细节需要提前说明，避免把数字读偏：
+再看两张效率原图——Fig. 5 给出六种基线的端到端平均耗时与对数坐标 Token 消耗，Fig. 11 则把耗时拆成了“模型推理 / 设备执行 / 其他开销”三层：
 
-1. **Table 1 报的是 5 轮持续评测里的最高 SR，而不是 5 轮均值（附录 D.3）。** 每一轮所有任务参数都会重新随机化，且经验方法会在失败后更新自己的知识库。对 ExecDroid 来说，这反映的是进化收敛后的稳态水平（第 3、4、5 轮持续停在 `88.8%`），同时这 103 个成功任务都是**由进化后的 AEP 独立跑通的，没有把当轮靠云端兜底救回来的算进成功率**。
+![论文原图 Fig. 5：AndroidWorld 上 DroidRun、AMEM、CodexSkill、SkillDroid、ActionEngine 与 ExecDroid 六种方法的平均任务完成耗时（左）与平均 Token 消耗对数坐标图（右）](/images/execdroid/paper-fig5-efficiency-comparison.png)
+
+*图 6（论文 Fig. 5 原图）：六方法效率对照。注意右图纵轴为 ${2}^5$ 到 ${2}^{20}$ 对数坐标：DroidRun、AMEM、CodexSkill 均在 ${2}^{18}$ 量级，ActionEngine 因每请求生成代码落在 ${2}^{15}$ 量级，ExecDroid 压到 ${2}^9$–${2}^{10}$ 之间（659 tokens）。*
+
+![论文原图 Fig. 11：六种方法平均任务完成耗时的三段构成拆解，区分为蓝色 Execution time、橙色 Inference time 与绿色 Other time](/images/execdroid/paper-fig11-latency-breakdown.png)
+
+*图 7（论文 Fig. 11 原图）：耗时结构拆解。在 DroidRun、AMEM、CodexSkill 中，橙色模型推理时间占据绝对大头；ExecDroid 将推理开销压到几乎看不见的细条，剩下的 62 秒主要由蓝色端侧真实 UI 执行时间构成。*
+
+读这组结果时，有三个口径细节需要提前说明，避免把数字读偏：
+
+1. **Table 1 报的是 5 轮持续评测里的最高 SR，而不是 5 轮均值（附录 D.3）。** 每一轮所有任务参数都会重新随机化，且经验方法会在失败后更新自己的知识库。对 ExecDroid 来说，这反映的是进化收敛后的稳态水平（如图 5 所示，第 3、4、5 轮持续停在 `88.8%`），同时这 103 个成功任务都是**由进化后的 AEP 独立跑通的，没有把当轮靠云端兜底救回来的算进成功率**。
 2. **复用效率只统计成功完成实例，不含离线编译与失败恢复（正文与附录 D.1）。** 换句话说，`62 s / 659 tokens` 测的是“命中后直接复用”的稳态红利；要看全生命周期值不值，必须看第 5 节的摊销模型。
-3. **从 Fig. 11 的耗时拆解看，ExecDroid 剩下的 62 秒几乎全花在“真正在点手机”。** 在 DroidRun、AMEM、CodexSkill 里，模型推理时间占了整根 350–380 秒柱子的八到九成；切到 ExecDroid 后，推理时间几乎压成一条细缝（只有 659 tokens 的检索填参），剩下的五六十秒基本全是 Android 模拟器交互、界面等待、无障碍树刷新和本地匹配开销。
+3. **ExecDroid 剩下的 62 秒几乎全花在“真正在点手机”。** 对照图 7 可以看得非常直观：DroidRun、AMEM、CodexSkill 的橙色推理条超过 230–300 秒；ActionEngine 虽然没有步级推理，但每请求合成代码依然留下一截可见的橙条；ExecDroid 只有 659 tokens 的检索填参，剩下的五六十秒基本全是 Android 模拟器交互、界面等待、无障碍树刷新和本地匹配开销。
 
 ### 4.2 模型缩放：为什么 2B 模型下只有 ExecDroid 没崩
 
 这篇论文里含金量最高的一张图是 Fig. 6（模型缩放分析）。作者把推理模型从云端 `Qwen3.6-Plus` 一路往下砍到本地部署的 `Qwen3-VL-8B` 和 `Qwen3-VL-2B`：
+
+![论文原图 Fig. 6：模型规模（Qwen3.6-Plus、Qwen3-VL-8B、Qwen3-VL-2B）对六种移动端 GUI Agent 任务成功率（上）、完成耗时（中）与单任务 Token 消耗（下）的影响，红叉表示该模型规模下零任务成功](/images/execdroid/paper-fig6-model-scale.png)
+
+*图 8（论文 Fig. 6 原图）：模型缩放三联图。在 `Qwen3-VL-2B`（绿柱）下，DroidRun、AMEM、CodexSkill 与 ActionEngine 全部出现红叉（无一任务成功），且 ReAct 类方法耗时顶到 600 秒上限；ExecDroid 成功率仅从 88.8% 微降至 81.3%，耗时与 Token 几乎不变。*
 
 - 在 `Qwen3-VL-8B` 上，DroidRun 跌到约 50% 左右，ActionEngine 更是因为小模型写程序不稳直接跌到 20% 出头；
 - 到了 **`Qwen3-VL-2B`**，**DroidRun、AMEM、CodexSkill、ActionEngine 四个方法全部标红叉——成功率归零（no task success）**；
@@ -317,8 +339,12 @@ $$n > \frac{f C_{\text{reuse}} + (1 + f) C_{\text{comp}}}{C_{\text{base}} - C_{\
 
 除了模拟器，作者还在附录 F 把 **Reflexive Executor** 真正搬上了物理手机：
 
-- **硬件与环境**：Redmi K50 Ultra（骁龙 8+ Gen 1、Xiaomi HyperOS 3.0.3），在手机本地 **Termux** 里直接跑 Python 执行器，通过本机**无线 ADB**（从 Fig. 13 终端截图还能看到 `accessibility_forwarder.apk` 和 `portal.apk`）直接操作本机 Android 环境，不需要接电脑或外部服务器。
+- **硬件与环境**：Redmi K50 Ultra（骁龙 8+ Gen 1、Xiaomi HyperOS 3.0.3），在手机本地 **Termux** 里直接跑 Python 执行器，通过本机**无线 ADB**（从下方 Fig. 13 终端截图还能看到目录里的 `accessibility_forwarder.apk`、`portal.apk`、`execdroid_tester.py` 和 `model`）直接操作本机 Android 环境，不需要接电脑或外部服务器。
 - **资源观测**：在 20 个 AndroidWorld 任务上用 Android `top` 观察到的运行态占用为——**单核 CPU 约 `75%`，常驻内存（RSS）约 `1.2 GB`**。
+
+![论文原图 Fig. 13：Redmi K50 Ultra 物理机上通过 Termux 与本机无线 ADB 部署运行 ExecDroid 的真实终端截图，展示目录结构、adb pair/connect 配对连接及启动 execdroid_tester.py 执行音频录制任务](/images/execdroid/paper-fig13-physical-device-termux.png)
+
+*图 9（论文 Fig. 13 原图）：Redmi K50 Ultra 真机 Termux 部署现场。通过本机回环无线 ADB 配对连接后，直接由手机端 Python 进程驱动无障碍服务执行 AEP 任务。*
 
 这里同样要看清论文自己写明的边界：第一，`75% / 1.2 GB` 是运行期代表性观测值，不是跨任务的统计均值或峰值；第二，**手机上只跑了 Reflexive Executor（Python 解释器 + 轻量本地文本嵌入模型等），前面测试的 8B 和 2B 检索/填参模型仍然跑在外部 NVIDIA L40 GPU 上**。如果要做到彻底离线全跑在手机上，手机内存和 NPU 还要再吃下一个量化后的 2B 模型。
 
@@ -326,11 +352,11 @@ $$n > \frac{f C_{\text{reuse}} + (1 + f) C_{\text{comp}}}{C_{\text{base}} - C_{\
 
 ## 六、放回四条可执行路线里看 ExecDroid，以及生产落地的四道硬墙
 
-把 ExecDroid 和近期几篇同样主打“把 GUI 经验变成可执行程序”的代表作摆到同一张对照表里，再把论文实证与生产现实切开审一遍，能把它的位置和边界看得非常清楚：
+论文没有把可执行路线机制对照（Table 7）与附录 B、E–H 暴露的评测前提和生产短板收拢成一张图，下面用一张补充汇总图把四条路线的差异、ExecDroid 的实证收益与工程落地边界收在一块：
 
 ![四条可执行 GUI 路线机制对比与 ExecDroid 工程落地审计：顶部对比 SkillDroid、ActionEngine、AgentProg 与 ExecDroid 的载体、控制流、生成时机与模型介入，底部三列区分已验证收益、评测隐含前提与生产短板](/images/execdroid/04-executable-paradigm-and-audit.png)
 
-*图 4：可执行表示四路线机制对照（上，源自 Table 7）与 ExecDroid 工程落地审计（下，综合 Appendices B、E–H）。*
+*图 10（补充汇总图）：可执行表示四路线机制对照（上，源自 Table 7）与 ExecDroid 工程落地审计（下，综合 Appendices B、E–H 整理）。*
 
 把桌面端的 [EchoPath](/blog/2026-09-21-echopath-execution-level-replayable-memory/) 也拉进来一起对照，能看出两条有趣的工程分叉：
 - **EchoPath（桌面 OSWorld）** 强调的是“视觉证据 + 严格门控 + 重瞄准重放”，因为桌面应用（Chrome、GIMP、LibreOffice、VS Code）很难靠一套统一的无障碍树包打天下，所以把大量功夫花在视觉验证和工件取证上；
