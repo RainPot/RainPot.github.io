@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Endless-Harness 三仓协同与 DSH 运行时源码链路</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1120px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 15.5px/1.44 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1120px;
+    padding: 30px 34px 28px;
+    background: linear-gradient(155deg, #f9fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .eyebrow {
+    font: 700 13px/1.2 Menlo, Monaco, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 23.5px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .subtitle {
+    font: 600 13px/1.2 Menlo, Monaco, monospace;
+    color: #3f607d;
+    white-space: nowrap;
+  }
+
+  /* Layer 1: Distribution */
+  .dist-bar {
+    background: #ffffff;
+    border: 1.6px solid #c5dcf1;
+    border-left: 6px solid #1565c0;
+    border-radius: 12px;
+    padding: 13px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.045);
+    display: grid;
+    grid-template-columns: 1.08fr 28px 1fr 28px 1.12fr;
+    align-items: center;
+    gap: 8px;
+  }
+  .dist-box {
+    background: #f5f9fe;
+    border: 1px solid #d4e4f5;
+    border-radius: 9px;
+    padding: 10px 13px;
+  }
+  .dist-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #0f2b46;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .dist-desc {
+    font-size: 13.5px;
+    color: #2c4a68;
+    line-height: 1.42;
+  }
+  .arrow-h {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #1565c0;
+  }
+
+  .badge {
+    font: 700 11.5px/1 Menlo, monospace;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: #e6f0fb;
+    color: #0d4b94;
+    border: 1px solid #bed7f2;
+    white-space: nowrap;
+  }
+  .badge-teal {
+    background: #e3f6f3;
+    color: #0b5a53;
+    border-color: #a6ded6;
+  }
+  .badge-amber {
+    background: #fff4df;
+    color: #935906;
+    border-color: #ecd099;
+  }
+
+  .flow-down {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 2px 0 12px;
+    font: 600 13px/1.2 Menlo, Monaco, monospace;
+    color: #2b5a88;
+  }
+
+  /* Layer 2: DSH Host Runtime Hooks */
+  .runtime-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 16px;
+    align-items: stretch;
+  }
+  .hook-card {
+    background: #ffffff;
+    border: 1.6px solid var(--bd);
+    border-top: 6px solid var(--c);
+    border-radius: 12px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.045);
+  }
+  .hook-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid #eaf1f8;
+  }
+  .hook-title {
+    font-size: 15.8px;
+    font-weight: 700;
+    color: var(--c);
+    white-space: nowrap;
+  }
+  .step-item {
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 13.8px;
+    color: #183654;
+    line-height: 1.44;
+  }
+  .step-item strong {
+    color: #0f2b46;
+  }
+  code {
+    font: 700 12.6px Menlo, Monaco, monospace;
+    color: #10375c;
+    background: rgba(21, 101, 192, 0.08);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+
+  /* Layer 3: Disk Persistence */
+  .store-panel {
+    background: #ffffff;
+    border: 1.6px solid #c5dcf1;
+    border-radius: 12px;
+    padding: 14px 18px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.045);
+  }
+  .store-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 9px;
+    margin-bottom: 11px;
+    border-bottom: 1.5px solid #e8f0f8;
+  }
+  .store-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #0f2b46;
+  }
+  .store-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .store-card {
+    background: #f7fbff;
+    border: 1px solid #d4e4f4;
+    border-left: 4px solid var(--c);
+    border-radius: 8px;
+    padding: 10px 11px;
+  }
+  .store-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f2b46;
+    margin-bottom: 4px;
+  }
+  .store-path {
+    font: 700 11.8px/1.4 Menlo, Monaco, monospace;
+    color: #0d4b94;
+    word-break: normal;
+    margin-bottom: 6px;
+  }
+  .store-note {
+    font-size: 13px;
+    color: #365573;
+    line-height: 1.38;
+  }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">SOURCE ARCHITECTURE · THREE-REPO &amp; DSH RUNTIME PIPELINE</div>
+      <h1>Endless-Harness 三仓协同与 DSH 运行时 Hook 链路</h1>
+    </div>
+    <div class="subtitle">endless-plugins + memory@0.2.4 + math-physics@0.4.4</div>
+  </div>
+
+  <!-- Layer 1 -->
+  <section class="dist-bar">
+    <div class="dist-box">
+      <div class="dist-title">
+        <span>endless-plugins</span>
+        <span class="badge">Market Format 1</span>
+      </div>
+      <div class="dist-desc">
+        维护 <code>market-index.json</code> 与 CI 门禁 <code>validate-release.mjs</code>（SemVer 预发布校验、32 KiB 图标、许可边界）
+      </div>
+    </div>
+    <div class="arrow-h">
+      <svg width="24" height="20" viewBox="0 0 24 20" fill="none">
+        <path d="M2 10H20M14 4L20 10L14 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="dist-box">
+      <div class="dist-title">
+        <span>endless-memory</span>
+        <span class="badge badge-teal">1 Host Row</span>
+      </div>
+      <div class="dist-desc">
+        零依赖 ESM 包，经 <code>cordis.patch.yml</code> 注入 <code>endless-memory</code>，接管根会话上下文与 <code>/compact</code>
+      </div>
+    </div>
+    <div class="arrow-h">
+      <svg width="24" height="20" viewBox="0 0 24 20" fill="none">
+        <path d="M2 10H20M14 4L20 10L14 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="dist-box">
+      <div class="dist-title">
+        <span>endless-math-physics</span>
+        <span class="badge badge-amber">2 Rows + Web UI</span>
+      </div>
+      <div class="dist-desc">
+        注入基础设施行 + 技能开关行（默认关），挂载侧边栏开关 <code>client.js</code> 与 34 张内置卡 + <code>externalSkillDirs</code>
+      </div>
+    </div>
+  </section>
+
+  <div class="flow-down">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path d="M8 2V13M4 9.5L8 13.5L12 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>DSH 根会话事件总线（子 Agent / 委托会话全部跳过）</span>
+  </div>
+
+  <!-- Layer 2 -->
+  <section class="runtime-grid">
+    <article class="hook-card" style="--c:#1565c0;--bg:#f3f8fe;--bd:#bfd8f2">
+      <div class="hook-head">
+        <span class="hook-title">1. agent/pre-step</span>
+        <span class="badge">prepend: true</span>
+      </div>
+      <div class="step-item">
+        <strong>硬阻塞闸门 <code>holdRatio=0.78</code>：</strong><br>
+        在 <code>next()</code> 前抢先触发剪枝，截胡 DSH 原生 <code>0.80</code> 压缩。
+      </div>
+      <div class="step-item">
+        <strong>原子提交剪枝 <code>publishPending</code>：</strong><br>
+        校验 <code>openToolCalls===0</code> 后同步连续 <code>surfaceOp: replace</code>，无中途 <code>await</code>。
+      </div>
+      <div class="step-item">
+        <strong>目录与路由注入：</strong><br>
+        补齐笔记索引、投递去重 <code>advice</code>（联合冻结态自动关闭），并向新会话注入 <code>endless-skill-router</code>。
+      </div>
+    </article>
+
+    <article class="hook-card" style="--c:#0f766e;--bg:#f0faf8;--bd:#b6e3db">
+      <div class="hook-head">
+        <span class="hook-title">2. stepCadence / turn</span>
+        <span class="badge badge-teal">Async Aux LLM</span>
+      </div>
+      <div class="step-item">
+        <strong>低思考开销辅助路由：</strong><br>
+        <code>lib/llm.js</code> 优先将辅助调用 <code>reasoningEffort</code> 置为 <code>off</code>，避免陪跑主推理。
+      </div>
+      <div class="step-item">
+        <strong>Adviser（每 8 步）：</strong><br>
+        读近 30 条 / 24 KB，追加 1 条 <code>claims.md</code> 并按 SHA-256 指纹去重暂存建议。
+      </div>
+      <div class="step-item">
+        <strong>Curator（1/8）与 Pruner（25%/70%）：</strong><br>
+        Curator 输出严格 JSON 更新笔记；Pruner 做工具配对扩窗，保护末尾 25% 与用户指令。
+      </div>
+    </article>
+
+    <article class="hook-card" style="--c:#b27818;--bg:#fffaf0;--bd:#efd4a3">
+      <div class="hook-head">
+        <span class="hook-title">3. tools / commands</span>
+        <span class="badge badge-amber">Metadata First</span>
+      </div>
+      <div class="step-item">
+        <strong>轻量初筛 <code>endless_skill_search</code>：</strong><br>
+        按词元打分与 <code>closed_book</code> 过滤，仅返回元数据，<strong>不记触发次数</strong>。
+      </div>
+      <div class="step-item">
+        <strong>按需加载 <code>tools/result</code>：</strong><br>
+        监听原生 <code>skill</code> 工具加载（预算 ≤ 1 入口 + 2 辅助），写入审计日志与档案计数。
+      </div>
+      <div class="step-item">
+        <strong>人类审批演进与诊断面：</strong><br>
+        <code>/endless-skill evolve</code> 仅产出提案不改卡；<code>/dsh-context/api/repair</code> 支持修复断裂工具对。
+      </div>
+    </article>
+  </section>
+
+  <!-- Layer 3 -->
+  <section class="store-panel">
+    <div class="store-head">
+      <span class="store-title">磁盘状态边界与可恢复归档布局（写盘隔离，无隐藏数据库）</span>
+      <span class="badge">Workspace + $DSH_HOME</span>
+    </div>
+    <div class="store-grid">
+      <div class="store-card" style="--c:#1565c0">
+        <div class="store-name">会话 Markdown 笔记</div>
+        <div class="store-path">.sciagent/memory/<br>&lt;sid&gt;/&lt;id&gt;.md</div>
+        <div class="store-note">唯一权威源；支持人机共编，按 <code>memory/claim</code> 维护状态</div>
+      </div>
+      <div class="store-card" style="--c:#0f766e">
+        <div class="store-name">内容寻址剪枝归档</div>
+        <div class="store-path">.sciagent/context-manager/<br>archives/&lt;sid&gt;/&lt;pass&gt;/</div>
+        <div class="store-note">存 <code>manifest.json</code> 与 <code>&lt;sha256&gt;.txt</code>，对应 <code>memory://pruning/...</code> 指针</div>
+      </div>
+      <div class="store-card" style="--c:#6b46c1">
+        <div class="store-name">管理器运行态与声明账本</div>
+        <div class="store-path">$DSH_HOME/context-manager/<br>&lt;sid&gt;/</div>
+        <div class="store-note">存 <code>state.json</code>（checkpoint、hold 计数、advice 指纹）与追加式 <code>claims.md</code></div>
+      </div>
+      <div class="store-card" style="--c:#b27818">
+        <div class="store-name">技能使用日志与演进提案</div>
+        <div class="store-path">$DSH_HOME/storages/<br>endless-math-physics/</div>
+        <div class="store-note">存 <code>switches.json</code>、<code>skill-usage.jsonl</code>、<code>skill-profiles.json</code> 及 <code>proposals/</code></div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

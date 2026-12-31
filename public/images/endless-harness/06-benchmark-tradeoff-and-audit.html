@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>四基准成绩-成本权衡与「论文冻结实验版 vs 公开包」边界审计</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1120px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 15.5px/1.44 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1120px;
+    padding: 30px 34px 28px;
+    background: linear-gradient(155deg, #f9fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .eyebrow {
+    font: 700 13px/1.2 Menlo, Monaco, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 23.5px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .subtitle {
+    font: 600 13px/1.2 Menlo, Monaco, monospace;
+    color: #3f607d;
+    white-space: nowrap;
+  }
+
+  .matrix-panel {
+    background: #ffffff;
+    border: 1.6px solid #c5dcf1;
+    border-radius: 12px;
+    padding: 15px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.045);
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 9px;
+    margin-bottom: 10px;
+    border-bottom: 1.5px solid #e8f0f8;
+  }
+  .panel-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f2b46;
+  }
+  .pill {
+    font: 700 12.2px/1 Menlo, monospace;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: #eaf3fc;
+    color: #1565c0;
+    border: 1px solid #c3dcf4;
+    white-space: nowrap;
+  }
+
+  table.cmp {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  table.cmp th {
+    text-align: left;
+    padding: 8px 9px;
+    background: #f5f9fe;
+    color: #3c5c7a;
+    font-size: 13px;
+    border-bottom: 1.5px solid #d5e4f3;
+    white-space: nowrap;
+  }
+  table.cmp td {
+    padding: 8.5px 9px;
+    border-bottom: 1px solid #eaf1f8;
+    color: #183654;
+    vertical-align: middle;
+  }
+  table.cmp tr.summary-row td {
+    background: #f3f8fe;
+    font-weight: 700;
+    color: #0f2b46;
+    border-top: 1.5px solid #c5dcf1;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-family: Menlo, Monaco, monospace;
+    font-size: 13.2px;
+  }
+  .best {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #d8f5ef;
+    color: #0b5a53;
+    border: 1px solid #96dad0;
+    font-weight: 700;
+  }
+  .drop {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #fff3dd;
+    color: #9a5d07;
+    border: 1px solid #efd096;
+    font-weight: 700;
+  }
+  .sub-cost {
+    display: block;
+    font-size: 11.8px;
+    color: #547290;
+    margin-top: 2px;
+  }
+
+  .audit-cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    align-items: stretch;
+  }
+  .col {
+    background: #ffffff;
+    border: 1.6px solid var(--bd);
+    border-top: 6px solid var(--c);
+    border-radius: 12px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.045);
+  }
+  .col-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid #eaf1f8;
+  }
+  .col-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--c);
+  }
+  .col-badge {
+    font: 700 11.8px/1 Menlo, monospace;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--c);
+    border: 1px solid var(--bd);
+  }
+  ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  li {
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 13.7px;
+    color: #183654;
+    line-height: 1.43;
+  }
+  li strong { color: #0f2b46; }
+  code {
+    font: 700 12.2px Menlo, monospace;
+    color: #10375c;
+  }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">TABLE 2 SYNTHESIS &amp; SOURCE-LEVEL PROVENANCE AUDIT</div>
+      <h1>四基准成绩-成本权衡与「冻结实验版 vs 公开包」边界审计</h1>
+    </div>
+    <div class="subtitle">DeepSeek-V4.1-Flash · arXiv:2612.22220 &amp; Source</div>
+  </div>
+
+  <section class="matrix-panel">
+    <div class="panel-head">
+      <span class="panel-title">Table 2 核心结果对照（分数 / 单题估算峰值成本 CNY）</span>
+      <span class="pill">重点看 BrokenArXiv 与 ArxivMath 的组合反转</span>
+    </div>
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th style="width:170px">评测基准（题量/评分）</th>
+          <th style="width:168px">DSH 基线</th>
+          <th style="width:165px">Ours-Memory</th>
+          <th style="width:165px">Ours-Skill</th>
+          <th style="width:175px">Ours-Mem &amp; Skill</th>
+          <th>关键现象</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>BrokenArXiv 0926</strong><br><span class="sub-cost">53 题 · 159 分 · 2h</span></td>
+          <td class="num">49.69%<span class="sub-cost">¥1.543 · 2.59M 缓存</span></td>
+          <td class="num">55.28%<span class="sub-cost">¥1.800 (+16.7%)</span></td>
+          <td class="num">59.71%<span class="sub-cost">¥1.701 (+10.2%)</span></td>
+          <td class="num"><span class="best">65.41%</span><span class="sub-cost">¥1.577 (+2.2%)</span></td>
+          <td>部分分占比高（43 题得 2 分），识别证明缺口受益最大</td>
+        </tr>
+        <tr>
+          <td><strong>ArxivMath 0926</strong><br><span class="sub-cost">53 题 · 对/错 · 12h</span></td>
+          <td class="num">45.28%<span class="sub-cost">¥2.213 · 5.72M 缓存</span></td>
+          <td class="num"><span class="best">54.0%</span><span class="sub-cost">¥2.159 (-2.4%)</span></td>
+          <td class="num">49.05%<span class="sub-cost">¥2.645 (+19.5%)</span></td>
+          <td class="num"><span class="drop">45.28%</span><span class="sub-cost">¥2.832 (+28.0%)</span></td>
+          <td>仅看最终答案；合用关闭直接 Advice 且缓存输入翻倍至 12.3M</td>
+        </tr>
+        <tr>
+          <td><strong>TCSExam 构造</strong><br><span class="sub-cost">20 题 · Lean 验证 · 12h</span></td>
+          <td class="num">0.8013<span class="sub-cost">¥7.304 · 64.6M 缓存</span></td>
+          <td class="num"><span class="best">0.8991</span><span class="sub-cost">¥7.579 (+3.8%)</span></td>
+          <td class="num">0.8221<span class="sub-cost">¥12.50 (+71.1%)</span></td>
+          <td class="num">0.8739*<span class="sub-cost">¥9.508 · 覆盖 17/20</span></td>
+          <td>Memory 把 cached input 从 64.6M 砍半至 31.3M，提分最多</td>
+        </tr>
+        <tr>
+          <td><strong>PRL-Bench 物理</strong><br><span class="sub-cost">60 题 · 215 子项 · 2h</span></td>
+          <td class="num">83.40%<span class="sub-cost">¥3.127 · 27.9M 缓存</span></td>
+          <td class="num">86.49%<span class="sub-cost">¥4.909 (+57.0%)</span></td>
+          <td class="num">87.32%<span class="sub-cost">¥3.012 (-3.7%)</span></td>
+          <td class="num"><span class="best">88.85%</span><span class="sub-cost">¥4.295 (+37.4%)</span></td>
+          <td>Skill 预载专用 <code>prl-bench-researcher</code>，合用拿最高分</td>
+        </tr>
+        <tr class="summary-row">
+          <td>四基准等权均值</td>
+          <td class="num">Baseline (0%)</td>
+          <td class="num">+11.6% 分<span class="sub-cost">成本 +18.7%</span></td>
+          <td class="num">+8.9% 分<span class="sub-cost">成本 +24.3%</span></td>
+          <td class="num">+11.8% 分<span class="sub-cost">成本 +24.4%</span></td>
+          <td>Memory 为唯一四基准全线正收益配置</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="audit-cols">
+    <section class="col" style="--c:#0f766e;--bg:#f0faf8;--bd:#b6e3db">
+      <div class="col-top">
+        <span class="col-title">源码实证成立的设计</span>
+        <span class="col-badge">Verified</span>
+      </div>
+      <ul>
+        <li><strong>可逆剪枝避开解码税：</strong>归档原文至磁盘并用 <code>surfaceOp: replace</code> 挂载指针，省掉 32K 级重述开销</li>
+        <li><strong>协议不变量写成硬校验：</strong><code>normalizeCuts</code> 迭代扩窗保工具调用对完整，<code>atSafeBoundary</code> 防协议报错</li>
+        <li><strong>合规分层打包：</strong><code>endless-math-physics</code> 剥离 7 张无许可卡，提供带 <code>Trust boundary</code> 的只读外挂桥</li>
+      </ul>
+    </section>
+
+    <section class="col" style="--c:#b27818;--bg:#fffaf0;--bd:#efd4a3">
+      <div class="col-top">
+        <span class="col-title">冻结实验版 vs 公开包差异</span>
+        <span class="col-badge">Source Diff</span>
+      </div>
+      <ul>
+        <li><strong>目录挂载位不同：</strong>冻结 <code>profiles/stable|joint</code> 用前缀 <code>resident-index</code>；公开默认 <code>index.js</code> 走尾部 bootstrap 与 checkpoint</li>
+        <li><strong>评测交付闸门仅在冻结态：</strong><code>profiles/plugins/math|tcs|prl</code> 含 <code>turn-stopping</code> 裁决复核与路径纠错，公开 <code>plugins/skill.js</code> 不含</li>
+        <li><strong>卡片与建议开关不同：</strong>实验为 41+1 卡且联合态关 Advice；公开为 34 卡，且 <code>endless-memory</code> 默认开启 Advice</li>
+      </ul>
+    </section>
+
+    <section class="col" style="--c:#c53030;--bg:#fff5f5;--bd:#f0bcbc">
+      <div class="col-top">
+        <span class="col-title">评测口径与生产短板</span>
+        <span class="col-badge">Open Gaps</span>
+      </div>
+      <ul>
+        <li><strong>记忆保住了但结论仍过断言：</strong>ArxivMath #32 索引记着 17 顶点检测超时，最终答案却仍宣称穷举排除了 9 色</li>
+        <li><strong>统计覆盖与账单口径缺口：</strong>PRL-Bench Memory 仅 31/57 题有完整后台用量日志；TCSExam 联合态仅计入 17/20 题</li>
+        <li><strong>进化闭环尚未自动化归因：</strong><code>skill-profiles.json</code> 仅靠人工 <code>outcome</code>，缺少自动评测归因与因果 lift 统计</li>
+      </ul>
+    </section>
+  </div>
+</main>
+</body>
+</html>
