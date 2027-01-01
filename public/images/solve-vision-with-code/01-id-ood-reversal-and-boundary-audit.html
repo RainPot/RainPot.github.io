@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>VBVR-Pro-Bench ID/OOD 反转汇总与跨媒介对比边界审计</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1120px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 16px/1.46 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1120px;
+    padding: 30px 34px 30px;
+    background: linear-gradient(155deg, #f9fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .eyebrow {
+    font: 700 13.5px/1.2 Menlo, Monaco, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 24px;
+    line-height: 1.26;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .subtitle {
+    font: 600 13.5px/1.2 Menlo, Monaco, monospace;
+    color: #3f607d;
+    white-space: nowrap;
+  }
+
+  .matrix-panel {
+    background: #ffffff;
+    border: 1.6px solid #c5dcf1;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.045);
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1.5px solid #e8f0f8;
+  }
+  .panel-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f2b46;
+  }
+  .pill {
+    font: 700 13px/1 Menlo, monospace;
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: #eaf3fc;
+    color: #1565c0;
+    border: 1px solid #c3dcf4;
+    white-space: nowrap;
+  }
+
+  table.cmp {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  table.cmp th {
+    text-align: left;
+    padding: 9px 10px;
+    background: #f5f9fe;
+    color: #3c5c7a;
+    font-size: 13.8px;
+    border-bottom: 1.5px solid #d5e4f3;
+    white-space: nowrap;
+  }
+  table.cmp td {
+    padding: 9.5px 10px;
+    border-bottom: 1px solid #eaf1f8;
+    color: #183654;
+    vertical-align: middle;
+  }
+  table.cmp tr.video-row td {
+    background: #fffcf5;
+  }
+  table.cmp tr:last-child td {
+    border-bottom: none;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-family: Menlo, Monaco, monospace;
+    font-size: 14.5px;
+    white-space: nowrap;
+  }
+  .up {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #d8f5ef;
+    color: #0b5a53;
+    border: 1px solid #96dad0;
+    font-weight: 700;
+  }
+  .down {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #ffe8e6;
+    color: #a61e1e;
+    border: 1px solid #f0b4ae;
+    font-weight: 700;
+  }
+  .tag-muted {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #f0f4f8;
+    color: #4a6580;
+    border: 1px solid #d4e0ec;
+    font-size: 13px;
+  }
+  .sub {
+    display: block;
+    font-size: 12.8px;
+    color: #547290;
+    margin-top: 2px;
+    font-family: -apple-system, "PingFang SC", sans-serif;
+  }
+  .table-note {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #f5f9fe;
+    border-left: 3.5px solid #1565c0;
+    font-size: 14px;
+    color: #294969;
+    line-height: 1.48;
+  }
+
+  .audit-cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    align-items: stretch;
+  }
+  .col {
+    background: #ffffff;
+    border: 1.6px solid var(--bd);
+    border-top: 6px solid var(--c);
+    border-radius: 12px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.045);
+  }
+  .col-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid #eaf1f8;
+  }
+  .col-title {
+    font-size: 17.5px;
+    font-weight: 700;
+    color: var(--c);
+  }
+  .col-badge {
+    font: 700 12.2px/1 Menlo, monospace;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--c);
+    border: 1px solid var(--bd);
+  }
+  ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  li {
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14.8px;
+    color: #183654;
+    line-height: 1.46;
+  }
+  li strong { color: #0f2b46; }
+  code {
+    font: 700 13px Menlo, monospace;
+    color: #10375c;
+  }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">CROSS-TABLE SYNTHESIS &amp; BOUNDARY AUDIT</div>
+      <h1>VBVR-Pro-Bench ID/OOD 反转与跨媒介对比边界审计</h1>
+    </div>
+    <div class="subtitle">arXiv:2611.34813v1 · Fig. 1 + Tables 2, 4, 5 &amp; Sec. 4</div>
+  </div>
+
+  <section class="matrix-panel">
+    <div class="panel-head">
+      <span class="panel-title">ID（50 族）vs OOD（50 族）分数反转与单题开销汇总</span>
+      <span class="pill">闭源三强 ID/OOD 均值由附录 Table 5 逐族实算</span>
+    </div>
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th style="width:222px">系统（媒介）</th>
+          <th style="width:74px">总分</th>
+          <th style="width:78px">ID</th>
+          <th style="width:78px">OOD</th>
+          <th style="width:98px">OOD − ID</th>
+          <th style="width:176px">单题开销（Table 4）</th>
+          <th>行为与效率特征</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="video-row">
+          <td><strong>VBVR-Pro-Wan2.2-14B (RL)</strong><span class="sub">最强视频生成模型（ID 族 RL）</span></td>
+          <td class="num"><strong>0.670</strong></td>
+          <td class="num">0.808</td>
+          <td class="num">0.532</td>
+          <td class="num"><span class="down">−0.276</span></td>
+          <td class="num">单次扩散采样<span class="sub">无沙箱与工具迭代</span></td>
+          <td>离开训练族大幅掉分，Perception 仅 <code>0.488</code></td>
+        </tr>
+        <tr>
+          <td><strong>Codex (gpt-6-astra)</strong><span class="sub">闭源 Coding Agent · #1</span></td>
+          <td class="num"><strong>0.923</strong></td>
+          <td class="num">0.879</td>
+          <td class="num">0.967</td>
+          <td class="num"><span class="up">+0.089</span></td>
+          <td class="num">3.2 次 · 22 s<span class="sub">57K in / 1.2K out</span></td>
+          <td>直接看图、少探针、近单遍成稿（13.8% 自检）</td>
+        </tr>
+        <tr>
+          <td><strong>Claude Code (Fable 5.1)</strong><span class="sub">闭源 Coding Agent · #2</span></td>
+          <td class="num"><strong>0.894</strong></td>
+          <td class="num">0.830</td>
+          <td class="num">0.958</td>
+          <td class="num"><span class="up">+0.128</span></td>
+          <td class="num">9.2 次 · 105 s<span class="sub">233K in / 7.3K out</span></td>
+          <td>先看后写再视觉核验（94.0% 复查，61% 描绘型）</td>
+        </tr>
+        <tr>
+          <td><strong>Gemini CLI (Gemini 3.1 Pro)</strong><span class="sub">闭源 Coding Agent · #3</span></td>
+          <td class="num"><strong>0.893</strong></td>
+          <td class="num">0.826</td>
+          <td class="num">0.960</td>
+          <td class="num"><span class="up">+0.133</span></td>
+          <td class="num">25.3 次 · 218 s<span class="sub">659K in / 7.5K out</span></td>
+          <td>极少直接读图（2.0%），高频像素探针与装包</td>
+        </tr>
+        <tr>
+          <td><strong>GLM-5 (OpenCode)</strong><span class="sub">开源 Coding Agent 榜首 · #5</span></td>
+          <td class="num"><strong>0.572</strong></td>
+          <td class="num"><span class="tag-muted">未分列</span></td>
+          <td class="num"><span class="tag-muted">未分列</span></td>
+          <td class="num"><span class="tag-muted">—</span></td>
+          <td class="num">48.0 次 · 378 s<span class="sub">1,569K in / 16.3K out</span></td>
+          <td>超全部非 RL 视频模型，输入 Token 达 Codex 27.5×</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="table-note">
+      <strong>OOD 反向高于 ID 的结构原因（App. C）：</strong>VBVR-Pro-Bench 两半类别并不对称——ID 50 族含 14 个 Knowledge、7 个 Perception；OOD 50 族含 <strong>21 个 Perception</strong>、5 个 Knowledge。对未在 ID 上训练的 Coding Agent 而言，OOD 恰恰偏向最适合 OpenCV/NumPy 精确测量的视觉定位题。
+    </div>
+  </section>
+
+  <div class="audit-cols">
+    <section class="col" style="--c:#0f766e;--bg:#f0faf8;--bd:#b6e3db">
+      <div class="col-top">
+        <span class="col-title">已证实的核心优势</span>
+        <span class="col-badge">Verified</span>
+      </div>
+      <ul>
+        <li><strong>确定性视觉推理领跑：</strong>闭源三强 500 题交付率 100%，全类别压过 RL 视频模型，32/100 族全拿 <code>1.000</code>。</li>
+        <li><strong>解耦“想对”与“画对”：</strong>视频去噪必须用像素同时承担推理和绘制；代码把渲染交给解释器，像素保真不漂移。</li>
+        <li><strong>开源 Agent 已具门槛：</strong>GLM-5（<code>0.572</code>）与 Kimi K2.5（<code>0.557</code>）超过多数商业与微调视频模型。</li>
+      </ul>
+    </section>
+
+    <section class="col" style="--c:#b27818;--bg:#fffaf0;--bd:#efd4a3">
+      <div class="col-top">
+        <span class="col-title">对比中的非对称前提</span>
+        <span class="col-badge">Caveats</span>
+      </div>
+      <ul>
+        <li><strong>基准天然亲代码：</strong>VBVR-Pro 由程序生成（纯色块、规则几何、确定性 CV 评分），逆向回符号状态格外顺手。</li>
+        <li><strong>交互预算不对等：</strong>Agent 享有 CPU 沙箱、多轮探针与 30 分钟上限；视频模型仅做单次前向采样。</li>
+        <li><strong>工具链开销差一量级：</strong>三强总分仅差 <code>0.030</code>，但调用次数差 8×、输入 Token 差 11.6×、耗时差 10×。</li>
+      </ul>
+    </section>
+
+    <section class="col" style="--c:#1565c0;--bg:#f2f8ff;--bd:#bdd7f4">
+      <div class="col-top">
+        <span class="col-title">真实世界边界与演进</span>
+        <span class="col-badge">Next Step</span>
+      </div>
+      <ul>
+        <li><strong>自然影像不可直搬：</strong>真实视频充满纹理、遮挡与复杂光照，无法只靠 PIL/OpenCV 改像素合成逼真画面。</li>
+        <li><strong>多帧 3D 尚未检验：</strong>从视频续写（如 WROP）与无符号真值场景出发，代码路线的领先幅度仍是未知数。</li>
+        <li><strong>混合架构更现实：</strong>Coding Agent 算逻辑/仿真，生成渲染器出片（如 VideoCoCo），或用确定性评测器做代码 GRPO。</li>
+      </ul>
+    </section>
+  </div>
+</main>
+</body>
+</html>
