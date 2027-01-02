@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>SkyCUA 运行时双速路由与 vLLM 同权重协同架构</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1120px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 16px/1.46 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1120px;
+    padding: 28px 32px 30px;
+    background: linear-gradient(155deg, #f9fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .eyebrow {
+    font: 700 13px/1.2 Menlo, Monaco, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  h1 {
+    font-size: 24px;
+    line-height: 1.24;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .subtitle {
+    font: 600 13px/1.2 Menlo, Monaco, monospace;
+    color: #3f607d;
+    white-space: nowrap;
+  }
+
+  /* ── 三段主链路 ── */
+  .flow-grid {
+    display: grid;
+    grid-template-columns: 1fr 28px 1.12fr 28px 1fr;
+    align-items: stretch;
+    margin-bottom: 16px;
+  }
+  .arrow-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stage-card {
+    background: #ffffff;
+    border: 1.6px solid var(--bd);
+    border-top: 6px solid var(--c);
+    border-radius: 12px;
+    padding: 15px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.05);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 9px;
+    border-bottom: 1.5px solid #eaf1f8;
+  }
+  .card-title {
+    font-size: 17.5px;
+    font-weight: 700;
+    color: var(--c);
+  }
+  .badge {
+    font: 700 12px/1 Menlo, Monaco, monospace;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--c);
+    border: 1px solid var(--bd);
+    white-space: nowrap;
+  }
+  .item-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8.5px;
+    flex: 1;
+  }
+  .item-list li {
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-left: 3.5px solid var(--c);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 14.2px;
+    line-height: 1.46;
+    color: #183654;
+  }
+  .item-list li strong {
+    color: #0f2b46;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 14.6px;
+  }
+  code {
+    font: 700 12.6px Menlo, Monaco, monospace;
+    color: #0d4b94;
+    background: rgba(21, 101, 192, 0.08);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+
+  .card-foot {
+    margin-top: auto;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #f5f9fe;
+    border: 1px dashed #b8d3ee;
+    font-size: 13.4px;
+    color: #294969;
+    line-height: 1.42;
+  }
+  .card-foot strong { color: #0f2b46; }
+
+  /* ── 底部共享推理引擎条 ── */
+  .serving-panel {
+    background: #ffffff;
+    border: 1.6px solid #c5dcf1;
+    border-radius: 12px;
+    padding: 15px 18px 16px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.05);
+  }
+  .serving-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1.5px solid #e8f0f8;
+  }
+  .serving-title {
+    font-size: 17.5px;
+    font-weight: 700;
+    color: #0f2b46;
+  }
+  .serving-pill {
+    font: 700 12.5px/1 Menlo, Monaco, monospace;
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: #eaf3fc;
+    color: #1565c0;
+    border: 1px solid #c3dcf4;
+    white-space: nowrap;
+  }
+  .serving-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .srv-box {
+    background: #f7fbff;
+    border: 1px solid #d2e4f5;
+    border-radius: 9px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .srv-kicker {
+    font: 700 11.8px/1 Menlo, Monaco, monospace;
+    color: #0f766e;
+    text-transform: uppercase;
+  }
+  .srv-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f2b46;
+  }
+  .srv-desc {
+    font-size: 13.5px;
+    line-height: 1.44;
+    color: #2c4c6b;
+  }
+  .srv-metric {
+    margin-top: auto;
+    padding-top: 6px;
+    font: 700 12.6px/1.2 Menlo, Monaco, monospace;
+    color: #1565c0;
+  }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">RUNTIME CONTROL LOOP &amp; SERVING ENGINE · CODE AUDIT</div>
+      <h1>SkyCUA 运行时双速路由与 vLLM 同权重协同链路</h1>
+    </div>
+    <div class="subtitle">Algorithm 1 + App. A.2/B.3 + serving/policy.py &amp; qwen35_fast.py</div>
+  </div>
+
+  <div class="flow-grid">
+    <!-- 列 1：Fast Path -->
+    <section class="stage-card" style="--c:#1565c0;--bg:#f3f8ff;--bd:#c1daf4">
+      <div class="card-head">
+        <span class="card-title">1. Fast Path 一步前向</span>
+        <span class="badge">默认必经</span>
+      </div>
+      <ul class="item-list">
+        <li>
+          <strong>分层历史帧预算（≤ 10 帧）</strong>
+          当前帧 <code>≤2.07M</code>，近历史 <code>≤590K</code>，远历史压到 <code>131K</code>，保留上次慢计划（<code>≤384 tok</code>）。
+        </li>
+        <li>
+          <strong>双向前缀 + 8 思考槽 + 动作槽</strong>
+          挂 LoRA（<code>r=64, α=128</code>）与 <code>is_causal=False</code>，一遍前向读出动作状态 <code>h_t</code>。
+        </li>
+        <li>
+          <strong>结构化头直出坐标与操作</strong>
+          有符号注意力选 <code>32×32</code> Patch，<code>OffsetHeadV2</code> 选 <code>8×8</code> 格点（量化误差 <code>≤2 px</code>）。
+        </li>
+      </ul>
+      <div class="card-foot">
+        <strong>按需文本写入：</strong>仅 <code>type</code> / <code>open_app</code> 复用前缀缓存走因果 LM Head（上限 <code>96 tok</code>）。
+      </div>
+    </section>
+
+    <div class="arrow-col" aria-hidden="true">
+      <svg width="24" height="32" viewBox="0 0 24 32">
+        <path d="M2 16 H18 M13 10 L19 16 L13 22" fill="none" stroke="#1565c0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- 列 2：Controller -->
+    <section class="stage-card" style="--c:#b27818;--bg:#fffaf0;--bd:#ecd3a5">
+      <div class="card-head">
+        <span class="card-title">2. 门控仲裁四重触发</span>
+        <span class="badge">policy.py</span>
+      </div>
+      <ul class="item-list">
+        <li>
+          <strong>① 快路径异常（failure）</strong>
+          动作分布非有限值、解析失败或平台不支持该操作，直接升级。
+        </li>
+        <li>
+          <strong>② 完成态强制复核（verify_finish）</strong>
+          拦截 <code>finished</code> 核查视觉证据；<strong>刻意放行 <code>fail</code></strong>（快路径精度 <code>92–100%</code>，慢路径 <code>0/14</code>）。
+        </li>
+        <li>
+          <strong>③ 进展停滞（stall_detected）</strong>
+          连续帧字节未变、重复等效点击（<code>Δ≤0.025</code>）或 <code>A-B-A-B</code> 往复振荡。
+        </li>
+        <li>
+          <strong>④ 不确定度超阈（score &gt; 0.8）</strong>
+          取 <code>1−(p₁−p₂)</code>、归一化操作熵与空间 Patch 熵三者最大值。
+        </li>
+      </ul>
+      <div class="card-foot">
+        <strong>正常放行：</strong>四项均未命中时立刻执行 Fast 动作，慢路径零开销。
+      </div>
+    </section>
+
+    <div class="arrow-col" aria-hidden="true">
+      <svg width="24" height="32" viewBox="0 0 24 32">
+        <path d="M2 16 H18 M13 10 L19 16 L13 22" fill="none" stroke="#b27818" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- 列 3：Slow Path -->
+    <section class="stage-card" style="--c:#0f766e;--bg:#f0faf8;--bd:#b5e2da">
+      <div class="card-head">
+        <span class="card-title">3. Slow Path 单步接管</span>
+        <span class="badge">按需介入</span>
+      </div>
+      <ul class="item-list">
+        <li>
+          <strong>瞬切原版冻结底模</strong>
+          关闭 LoRA、去 slots、恢复因果 Mask，原生生成 <code>&lt;think&gt;</code> 与动作。
+        </li>
+        <li>
+          <strong>只做 1 步 + 留短计划</strong>
+          注入 <code>PLAN_HANDOFF</code> 诊断阻塞并输出 3–6 步短计划，当前轮只执行 Step 1。
+        </li>
+        <li>
+          <strong>立刻交回 Fast Path 落地</strong>
+          下一帧自动切回快路径，把短计划按新屏幕重新定位，不硬编码旧坐标。
+        </li>
+      </ul>
+      <div class="card-foot">
+        <strong>安全回退：</strong>慢路径解析失败（非 <code>verify_finish</code>）时自动退回已算好的 Fast 动作，避免整步挂死。
+      </div>
+    </section>
+  </div>
+
+  <!-- 底部：vLLM 同权重共享与长历史加速 -->
+  <section class="serving-panel">
+    <div class="serving-head">
+      <span class="serving-title">底层推理底座：单副本权重共享与长历史加速（Table 5：80–99 步回放提速 3.38× / 3.56×）</span>
+      <span class="serving-pill">vllm_unified · qwen35_engine.py</span>
+    </div>
+    <div class="serving-grid">
+      <div class="srv-box">
+        <span class="srv-kicker">Weight Sharing</span>
+        <span class="srv-name">零拷贝双路共驻</span>
+        <span class="srv-desc">单进程 vLLM 启动后通过 <code>apply_model</code> 取出活模型视图，快慢路径共享同一份 BF16 权重（亦支持双卡拆分）。</span>
+        <span class="srv-metric">TP=1 · FP8 KV · 0 份冗余</span>
+      </div>
+      <div class="srv-box">
+        <span class="srv-kicker">Vision LRU Cache</span>
+        <span class="srv-name">跨轮视觉特征复用</span>
+        <span class="srv-desc">对历史帧像素做 SHA-256 哈希，缓存合并后与 Merger 前的 <code>1,152-d</code> ViT 特征；独立 CUDA 流重叠编码与预缩放。</span>
+        <span class="srv-metric">32 帧 / 256 MiB LRU</span>
+      </div>
+      <div class="srv-box">
+        <span class="srv-kicker">CUDA Graph Pool</span>
+        <span class="srv-name">分桶图回放 + FLA</span>
+        <span class="srv-desc">仅对重复出现的序列长度捕获 CUDA Graph（避免偶发长度白付捕获费），GDN 线性层走 Flash Linear Attention。</span>
+        <span class="srv-metric">max_graphs=12 · WriterGraph</span>
+      </div>
+      <div class="srv-box">
+        <span class="srv-kicker">Open Constraint</span>
+        <span class="srv-name">双向注意力的 KV 代价</span>
+        <span class="srv-desc">双向前缀让新帧可改写旧 Token 表征，跨轮难以精确复用解码 KV，当前靠 ViT 缓存与图回放提速。</span>
+        <span class="srv-metric">9B 161.3 ms · 27B 440.1 ms</span>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>实时 CUA 双路线对照（SkyCUA vs Skydive）与边界审计</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1120px;
+    background: #eef5fc;
+    color: #0f2b46;
+    font: 16px/1.46 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  .diagram-canvas {
+    width: 1120px;
+    padding: 28px 32px 30px;
+    background: linear-gradient(155deg, #f9fcff 0%, #eef5fc 55%, #e8f5f4 100%);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .eyebrow {
+    font: 700 13px/1.2 Menlo, Monaco, monospace;
+    color: #1565c0;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  h1 {
+    font-size: 23px;
+    line-height: 1.24;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .subtitle {
+    font: 600 12.6px/1.2 Menlo, Monaco, monospace;
+    color: #3f607d;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .matrix-panel {
+    background: #ffffff;
+    border: 1.6px solid #c5dcf1;
+    border-radius: 12px;
+    padding: 15px 18px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.05);
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 9px;
+    margin-bottom: 10px;
+    border-bottom: 1.5px solid #e8f0f8;
+  }
+  .panel-title {
+    font-size: 17.5px;
+    font-weight: 700;
+    color: #0f2b46;
+  }
+  .pill {
+    font: 700 12.4px/1 Menlo, Monaco, monospace;
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: #eaf3fc;
+    color: #1565c0;
+    border: 1px solid #c3dcf4;
+    white-space: nowrap;
+  }
+
+  table.cmp {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14.5px;
+  }
+  table.cmp th {
+    text-align: left;
+    padding: 9px 10px;
+    background: #f5f9fe;
+    color: #3c5c7a;
+    font-size: 13.5px;
+    border-bottom: 1.5px solid #d5e4f3;
+    white-space: nowrap;
+  }
+  table.cmp td {
+    padding: 9.5px 10px;
+    border-bottom: 1px solid #eaf1f8;
+    color: #183654;
+    vertical-align: middle;
+  }
+  table.cmp tr.alt-row td {
+    background: #fffcf5;
+  }
+  table.cmp tr:last-child td {
+    border-bottom: none;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-family: Menlo, Monaco, monospace;
+    font-size: 13.8px;
+    white-space: nowrap;
+  }
+  .win {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #d8f5ef;
+    color: #0b5a53;
+    border: 1px solid #96dad0;
+    font-weight: 700;
+  }
+  .lose {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #ffe8e6;
+    color: #a61e1e;
+    border: 1px solid #f0b4ae;
+    font-weight: 700;
+  }
+  .mid {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #fff4df;
+    color: #8c5a09;
+    border: 1px solid #ebd09d;
+    font-weight: 700;
+  }
+  .sub {
+    display: block;
+    font-size: 12.5px;
+    color: #547290;
+    margin-top: 2px;
+    font-family: -apple-system, "PingFang SC", sans-serif;
+  }
+
+  .audit-cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+  .col {
+    background: #ffffff;
+    border: 1.6px solid var(--bd);
+    border-top: 6px solid var(--c);
+    border-radius: 12px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 4px 14px rgba(15, 43, 70, 0.05);
+  }
+  .col-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid #eaf1f8;
+  }
+  .col-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--c);
+  }
+  .col-badge {
+    font: 700 12px/1 Menlo, Monaco, monospace;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--c);
+    border: 1px solid var(--bd);
+  }
+  ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8.5px;
+  }
+  li {
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    padding: 9.5px 11.5px;
+    font-size: 14.2px;
+    color: #183654;
+    line-height: 1.46;
+  }
+  li strong { color: #0f2b46; }
+  code {
+    font: 700 12.6px Menlo, Monaco, monospace;
+    color: #10375c;
+  }
+</style>
+</head>
+<body>
+<main class="diagram-canvas">
+  <div class="head">
+    <div>
+      <div class="eyebrow">PARADIGM COMPARISON &amp; EMPIRICAL BOUNDARY AUDIT</div>
+      <h1>实时 CUA 双路线对照：SkyCUA vs Skydive 与边界审计</h1>
+    </div>
+    <div class="subtitle">arXiv:2612.48821v1 · Tables 2, 4, 6 &amp; Sec. 5</div>
+  </div>
+
+  <section class="matrix-panel">
+    <div class="panel-head">
+      <span class="panel-title">同一批动态/多步/定位指标下的能力错位（赢点与失速点并排看）</span>
+      <span class="pill">SkyCUA 攻“单步解码” · Skydive 攻“连续视频流全双工”</span>
+    </div>
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th style="width:158px">维度 / 考题</th>
+          <th style="width:214px">SkyCUA-9B（UI-Venus-2）</th>
+          <th style="width:214px">SkyCUA-27B（Qwen3.8）</th>
+          <th style="width:196px">OpenAI Skydive / 原生基线</th>
+          <th>关键机制成因</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>交互与减延迟机理</strong><span class="sub">架构定位差异</span></td>
+          <td>离散观察-动作循环<span class="sub">去自回归：一步前向出操作与坐标</span></td>
+          <td>离散观察-动作循环<span class="sub">同底模快慢双速 + 短计划交接</span></td>
+          <td>WebRTC 连续视频流<span class="sub">全双工增量 KV + 低延迟解码</span></td>
+          <td>前者砍单步 Token 解码，后者砍回合制截屏等待</td>
+        </tr>
+        <tr>
+          <td><strong>离散点射反应</strong><span class="sub">Click Grid / Aim / Marsh</span></td>
+          <td class="num"><span class="win">558 CPM · 208.3 ms</span><span class="sub">Marsh Shot 1.25 s · Reef 1.00</span></td>
+          <td class="num"><span class="win">262 CPM · 315.3 ms</span><span class="sub">Marsh Shot 1.84 s · Reef 1.00</span></td>
+          <td class="num">Skydive 153 CPM<span class="sub">504 ms · Marsh 10.88 s · 0.533</span></td>
+          <td>单次前向绕开坐标逐 Token 生成</td>
+        </tr>
+        <tr class="alt-row">
+          <td><strong>连续追踪与硬时限</strong><span class="sub">Bounce Catch / Visual-3</span></td>
+          <td class="num"><span class="mid">Bounce 1.00 · Arena 76.7</span><span class="sub">单步够快但缺连续视频感知</span></td>
+          <td class="num"><span class="lose">Bounce 0.03 · Arena 45.0</span><span class="sub">315 ms 越过接球物理截止线</span></td>
+          <td class="num"><span class="win">Skydive 1.00 / 807.3</span><span class="sub">Visual-3 领先超过一个量级</span></td>
+          <td>离散循环无法在推理期间持续追踪运动轨迹</td>
+        </tr>
+        <tr>
+          <td><strong>常规多步任务</strong><span class="sub">OSWorld / WebArena</span></td>
+          <td class="num"><span class="win">+2.00 ~ +3.71 pp</span><span class="sub">1.83× ~ 6.74× 提速</span></td>
+          <td class="num"><span class="win">+6.79 ~ +8.51 pp</span><span class="sub">4.04× ~ 4.34×（均破 62%–84%）</span></td>
+          <td class="num">原生慢思考 1×<span class="sub">27B 关 CoT 后 WebArena 跌至 40.78%</span></td>
+          <td>内化推理解常规步，卡住时慢模型及时纠偏</td>
+        </tr>
+        <tr class="alt-row">
+          <td><strong>强推理网页游戏</strong><span class="sub">WebGames-22</span></td>
+          <td class="num"><span class="lose">40.91% (−4.54 pp)</span><span class="sub">6.92× 提速（9 vs 10 题）</span></td>
+          <td class="num"><span class="lose">54.55% (−9.09 pp)</span><span class="sub">4.53× 提速（12 vs 14 题）</span></td>
+          <td class="num"><span class="win">原生 45.45 / 63.64%</span><span class="sub">需多步显式搜索与解谜</span></td>
+          <td>8 槽单遍前向难撑长链路演绎</td>
+        </tr>
+        <tr>
+          <td><strong>单屏静态精定位</strong><span class="sub">OSWorld-G / ScreenSpot</span></td>
+          <td class="num"><span class="lose">−8.69 / −10.25 pp</span><span class="sub">2.90× ~ 3.81×（121–213 ms）</span></td>
+          <td class="num"><span class="mid">−1.24 / −0.07 pp</span><span class="sub">2.17× ~ 3.19×（287–528 ms）</span></td>
+          <td class="num">原生直出 1×<span class="sub">ScreenSpot-v2 96.15 / 96.54%</span></td>
+          <td>9B 受限 128 头与 32px 粗块；27B 几近追平</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="audit-cols">
+    <section class="col" style="--c:#0f766e;--bg:#f0faf8;--bd:#b6e3db">
+      <div class="col-top">
+        <span class="col-title">已验证的工程红利</span>
+        <span class="col-badge">Verified</span>
+      </div>
+      <ul>
+        <li><strong>提速与涨分同向出现：</strong>27B 在桌面、网页、移动网页三个主考场均快 <code>4×</code> 且反超原生慢思考 <code>6.8–8.5 pp</code>。</li>
+        <li><strong>底座越大收益越厚：</strong><code>Qwen3.8-27B</code> 收益远超 <code>UI-Venus-2-9B</code>，说明通用强底模潜藏可蒸馏的策略红利。</li>
+        <li><strong>真正可复现的开源交付：</strong>训练配方、SHA-256 校验、vLLM 同权重引擎与 27B 权重完整开源，非 PPT 框架。</li>
+      </ul>
+    </section>
+
+    <section class="col" style="--c:#b27818;--bg:#fffaf0;--bd:#efd4a3">
+      <div class="col-top">
+        <span class="col-title">不能忽略的真实边界</span>
+        <span class="col-badge">Boundaries</span>
+      </div>
+      <ul>
+        <li><strong>仍不是连续视频全双工：</strong>Skydive-Arena <code>76.7 / 45.0 vs 807.3</code> 证明离散快点无法取代流式感知与持续控制。</li>
+        <li><strong>高密小控件与硬解谜承压：</strong>9B 在 ScreenSpot-Pro 掉 <code>10.25 pp</code>，双规模在 WebGames-22 均不敌全程 CoT。</li>
+        <li><strong>双向前缀阻塞解码 KV 复用：</strong>当前提速依赖 ViT 缓存与 CUDA Graph，尚未解决双向注意力跨步增量缓存问题。</li>
+      </ul>
+    </section>
+
+    <section class="col" style="--c:#1565c0;--bg:#f2f8ff;--bd:#bdd7f4">
+      <div class="col-top">
+        <span class="col-title">审读论文 v1 的证据缺口</span>
+        <span class="col-badge">Audit Gaps</span>
+      </div>
+      <ul>
+        <li><strong>缺少核心模块消融表：</strong>未拆分 Stage 2/3/4、有符号注意力、Fast-Only 与 Dual-Speed 各自贡献，难定量归因。</li>
+        <li><strong>评测子集与口径前提：</strong>OSWorld 为 50 题代表子集，Table 3 街机每局仅测 1 次，模型耗时均剔除了环境响应。</li>
+        <li><strong>路由仍靠启发式硬规则：</strong>代码里虽预留 8/11/14 维 <code>learned_gate</code> 特征，正式配方仍用 <code>entropy &gt; 0.8</code> 与停滞规则。</li>
+      </ul>
+    </section>
+  </div>
+</main>
+</body>
+</html>
